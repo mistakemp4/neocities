@@ -71,6 +71,8 @@ const { title = 'i love akechi!!', bodyClass } = Astro.props;
 		--brown-black: #15120f;
 		--yellow: #c9a227;
 		--blue-grey: #8fa3b0;
+		/* brighter, so it stands out from grey text */
+		--blue-light: #a9d0ee;
 
 		/* VT323 has no japanese, DotGothic16 fills in where a layout loads it */
 		--font-pixel: var(--font-vt323), var(--font-dotgothic, monospace);
@@ -82,6 +84,12 @@ const { title = 'i love akechi!!', bodyClass } = Astro.props;
 		scrollbar-color: var(--scroll-thumb, var(--button-bg))
 			var(--scroll-track, transparent);
 		scrollbar-width: thin;
+	}
+
+	/* selected text in primary+ red. a page can set --select-bg / --select-text */
+	::selection {
+		color: var(--select-text, white);
+		background: var(--select-bg, var(--accent-red));
 	}
 </style>
 

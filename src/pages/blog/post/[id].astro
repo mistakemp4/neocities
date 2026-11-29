@@ -6,7 +6,7 @@ import BackLink from '$/components/BackLink.astro';
 import CommentBox from '$/components/CommentBox.astro';
 import Section from '$/components/Section.astro';
 import MainLayout from '$/layouts/MainLayout.astro';
-import { blogPageFor, getSortedBlogPosts } from '$/lib/blog';
+import { blogPageFor, formatDate, getSortedBlogPosts } from '$/lib/blog';
 
 export const getStaticPaths = (async () => {
 	const posts = await getSortedBlogPosts();
@@ -28,7 +28,14 @@ const { Content } = await render(post);
 	<div class="content">
 		<Content />
 	</div>
-	<p class="back-row"><BackLink href={backHref}>back to the blog</BackLink></p>
+	<p class="back-row">
+		<BackLink href={backHref}>back to the blog</BackLink>
+		<span class="posted">
+			posted <time datetime={post.data.date.toISOString()}>
+				{formatDate(post.data.date)}
+			</time>
+		</span>
+	</p>
 	<Section title="Comments">
 		<CommentBox />
 	</Section>
@@ -36,7 +43,22 @@ const { Content } = await render(post);
 
 <style>
 	.back-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 16px;
+		justify-content: space-between;
+
 		margin-block: 20px;
+	}
+
+	/* small, muted, on the right */
+	.posted {
+		margin-left: auto;
+
+		font-size: 14px;
+		font-style: italic;
+		color: var(--sidebar-text-color);
+		text-align: right;
 	}
 
 	.content :global(p:has(img)) {
@@ -48,6 +70,60 @@ const { Content } = await render(post);
 		max-width: 200px;
 		max-height: 350px;
 	}
+	/* markdown in primary+: yellow bold, blue italics, red quotes & bullets */
+	.content :global(strong) {
+		color: var(--yellow);
+	}
+
+	.content :global(em) {
+		color: var(--blue-light);
+	}
+
+	.content :global(blockquote) {
+		margin-left: 0;
+		padding: 6px 12px;
+		border-left: 4px solid var(--accent-red);
+		background: var(--brown-black);
+	}
+
+	.content :global(li::marker) {
+		content: '■ ';
+		color: var(--accent-red);
+	}
+
+	.content :global(ol li::marker) {
+		content: counter(list-item) '. ';
+	}
+
+	/* code stays in the pixel font, at text size */
+	.content :global(code),
+	.content :global(pre) {
+		font: inherit;
+	}
+
+	.content :global(:not(pre) > code) {
+		padding: 0 3px;
+		background: var(--brown-dark);
+	}
+
+	/* thin dotted line through every colour */
+	.content :global(hr) {
+		height: 2px;
+		margin: 14px 0;
+		border: none;
+		background: repeating-linear-gradient(
+			90deg,
+			var(--accent-red) 0 2px,
+			transparent 2px 6px,
+			var(--yellow) 6px 8px,
+			transparent 8px 12px,
+			var(--blue-light) 12px 14px,
+			transparent 14px 18px,
+			var(--nav-link-color) 18px 20px,
+			transparent 20px 24px
+		);
+	}
+
 	.comment-box {
 		margin: 20px 0;
 	}
