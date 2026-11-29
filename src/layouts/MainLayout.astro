@@ -9,6 +9,8 @@ import Header from '$/components/Header.astro';
 // import Moon from '$/components/Moon.astro';
 import Navbar from '$/components/Navbar.astro';
 import Player from '$/components/Player.astro';
+import SealIsland from '$/components/SealIsland.astro';
+import Settings from '$/components/Settings.astro';
 import Sidebar from '$/components/Sidebar.astro';
 import SidebarLink from '$/components/SidebarLink.astro';
 import SidebarLinks from '$/components/SidebarLinks.astro';
@@ -16,6 +18,7 @@ import SidebarSection from '$/components/SidebarSection.astro';
 import SiteButton from '$/components/SiteButton.astro';
 import Sites from '$/components/Sites.astro';
 import StatusCafe from '$/components/StatusCafe.astro';
+import ThemeTint from '$/components/ThemeTint.astro';
 import WebringPersona from '$/components/WebringPersona.astro';
 import WebringTrans from '$/components/WebringTrans.astro';
 import WebringWxS from '$/components/WebringWxS.astro';
@@ -31,11 +34,62 @@ const posts = (await getSortedBlogPosts()).slice(0, 3);
 	<Font cssVariable="--font-vt323" slot="head" />
 	<Font cssVariable="--font-dotgothic" slot="head" />
 	<slot name="head" slot="head" />
+	<!-- theme & cursor before the first paint (src/lib/settings.ts does the rest) -->
+	<script is:inline slot="head">
+		(() => {
+			// the visit's rare weather, rolled once per tab session:
+			// fog by day, a star shower by night, about 1 in 12. ?weather=fog|stars|none forces it
+			const forced = new URLSearchParams(location.search).get('weather');
+			if (['fog', 'stars', 'none'].includes(forced)) {
+				sessionStorage.setItem('site-weather', forced);
+			} else if (sessionStorage.getItem('site-weather') === null) {
+				const hour = new Date().getHours();
+				const day = hour >= 6 && hour < 19;
+				const roll = Math.random() < 1 / 12;
+				sessionStorage.setItem(
+					'site-weather',
+					roll ?
+						day ? 'fog'
+						:	'stars'
+					:	'none',
+				);
+			}
+			const apply = () => {
+				let saved = {};
+				try {
+					saved = JSON.parse(localStorage.getItem('site-settings')) ?? {};
+				} catch {
+					// broken json, defaults
+				}
+				// same rules as effective() in src/lib/settings.ts
+				const rolled = sessionStorage.getItem('site-weather');
+				let theme = saved.theme ?? 'primary';
+				if (!['starry', 'foggy'].includes(theme) && saved.weather !== 'off') {
+					if (rolled === 'stars') theme = 'starry';
+					if (rolled === 'fog') theme = 'foggy';
+				}
+				document.documentElement.dataset.theme = theme;
+				document.documentElement.dataset.cursor =
+					saved.cursor === 'normal' ? 'normal' : 'theme';
+				document.documentElement.dataset.seal = saved.seal ?? 'on';
+			};
+			apply();
+			if (window.settingsSwap) return;
+			window.settingsSwap = true;
+			document.addEventListener('astro:after-swap', () => {
+				if (document.body.classList.contains('main-layout')) apply();
+			});
+		})();
+	</script>
+	<ThemeTint />
 	<Header />
 	<Navbar />
 
 	<div class="layout-container">
 		<Sidebar>
+			<SidebarSection title="Settings">
+				<Settings />
+			</SidebarSection>
 			<SidebarSection title="Music Player">
 				<Player />
 			</SidebarSection>
@@ -96,6 +150,11 @@ const posts = (await getSortedBlogPosts()).slice(0, 3);
 				<WebringPersona />
 			</SidebarSection>
 
+			<div data-seal-section>
+				<SidebarSection title="Seal Island">
+					<SealIsland />
+				</SidebarSection>
+			</div>
 			<SidebarSection title="My Button">
 				<SiteButton />
 			</SidebarSection>
