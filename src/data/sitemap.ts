@@ -34,6 +34,7 @@ export const sitemapEntries: SitemapEntry[] = [
 		parent: '/library/quizzes/',
 	},
 	{ href: '/library/tarot/', label: 'daily tarot' },
+	{ href: '/library/tarot/cards/', label: 'all the tarot cards' },
 	{ href: '/library/graphics/', label: 'site graphics' },
 	{ href: '/library/projects/' },
 	{ href: '/library/projects/poketwo/', label: 'Pokétwo spawn odds' },

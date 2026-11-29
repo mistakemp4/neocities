@@ -1,0 +1,80 @@
+---
+import BackLink from '$/components/BackLink.astro';
+import PrimaryPlus from '$/components/PrimaryPlus.astro';
+import Section from '$/components/Section.astro';
+import { deck } from '$/data/tarot';
+import MainLayout from '$/layouts/MainLayout.astro';
+
+const description = 'all 78 tarot cards, recolored in primary+.';
+const cards = [{ file: 'back', name: 'card back' }, ...deck];
+---
+
+<MainLayout>
+	<Fragment slot="head">
+		<meta name="description" content={description} />
+		<meta property="og:title" content="tarot cards" />
+		<meta property="og:description" content={description} />
+	</Fragment>
+	<p><BackLink href="/library/tarot/">back to daily tarot</BackLink></p>
+	<Section title="Tarot Cards">
+		<p>
+			all 78 cards, recolored in
+			<PrimaryPlus />. Feel free to use them with or without credit.
+		</p>
+		<ul class="cards">
+			{
+				cards.map(card => (
+					<li>
+						<img
+							src={`/tarot/${card.file}.png`}
+							alt={card.name}
+							title={card.name}
+							width="110"
+							height="191"
+							loading="lazy"
+						/>
+						<span>{card.name}</span>
+					</li>
+				))
+			}
+		</ul>
+		<p class="credit">
+			cards are the 1909 rider-waite-smith deck by pamela colman smith
+		</p>
+	</Section>
+</MainLayout>
+
+<style>
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, 110px);
+		gap: 16px 10px;
+		justify-content: center;
+
+		margin: 0;
+		padding: 0;
+
+		list-style: none;
+	}
+
+	.cards img {
+		display: block;
+		image-rendering: pixelated;
+	}
+
+	.cards span {
+		display: block;
+		margin-top: 4px;
+		font-size: 14px;
+		text-align: center;
+	}
+
+	.credit {
+		margin-top: 20px;
+
+		font-size: 14px;
+		font-style: italic;
+		color: var(--sidebar-text-color);
+		text-align: center;
+	}
+</style>
