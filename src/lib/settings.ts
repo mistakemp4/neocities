@@ -53,6 +53,25 @@ export function saveSettings(settings: Settings) {
 	localStorage.setItem(KEY, JSON.stringify(settings));
 }
 
+// weather this visitor has really seen; unlocks its easter egg theme
+const EGGS_KEY = 'site-eggs';
+
+export function seenWeather(): string[] {
+	try {
+		const seen: unknown = JSON.parse(localStorage.getItem(EGGS_KEY) ?? '[]');
+		return Array.isArray(seen) ? seen.filter(w => typeof w === 'string') : [];
+	} catch {
+		return [];
+	}
+}
+
+function markSeen(weather: Weather) {
+	if (!weather) return;
+	const seen = seenWeather();
+	if (seen.includes(weather)) return;
+	localStorage.setItem(EGGS_KEY, JSON.stringify([...seen, weather]));
+}
+
 // the visit's weather, rolled by MainLayout's head script
 function rolledWeather(): Weather {
 	const rolled = sessionStorage.getItem('site-weather');
@@ -186,6 +205,7 @@ export function applySettings() {
 	root.dataset.cursor = settings.cursor;
 	root.dataset.seal = settings.seal;
 	startSky(weather);
+	markSeen(weather);
 	// trails draw into document.body, which a page change replaces
 	void startTrail(settings.trail);
 }

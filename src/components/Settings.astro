@@ -11,8 +11,12 @@ const folders = [
 			['orange', 'orange.thm'],
 			['dark', 'dark.thm'],
 			['light', 'light.thm'],
-			['starry', 'starry.thm'],
-			['foggy', 'foggy.thm'],
+		],
+		// the weather themes, for anyone who doesn't want to wait for the real thing
+		// locked as ???.thm until the visitor has seen that weather
+		eggs: [
+			['starry', 'starry.thm', 'stars'],
+			['foggy', 'foggy.thm', 'fog'],
 		],
 	},
 	{
@@ -22,6 +26,7 @@ const folders = [
 			['theme', 'match-theme.cur'],
 			['normal', 'off.cur'],
 		],
+		eggs: [],
 	},
 	{
 		name: 'trails',
@@ -32,6 +37,7 @@ const folders = [
 			['fairy', 'fairy-dust.exe'],
 			['ghost', 'ghost.exe'],
 		],
+		eggs: [],
 	},
 ];
 ---
@@ -391,6 +397,36 @@ const folders = [
 										</button>
 									</li>
 								))}
+								{folder.eggs.length > 0 && (
+									<li>
+										<button
+											type="button"
+											class="row folder"
+											aria-expanded="false"
+											data-folder
+										>
+											easter-eggs/
+										</button>
+										<ul class="files" hidden>
+											{folder.eggs.map(([value, label, weather]) => (
+												<li>
+													<button
+														type="button"
+														class="row file"
+														aria-pressed="false"
+														data-setting={folder.key}
+														data-value={value}
+														data-egg={weather}
+														data-label={label}
+														disabled
+													>
+														???.thm
+													</button>
+												</li>
+											))}
+										</ul>
+									</li>
+								)}
 							</ul>
 						</li>
 					))
@@ -434,7 +470,12 @@ const folders = [
 </div>
 
 <script>
-	import { applySettings, loadSettings, saveSettings } from '$/lib/settings';
+	import {
+		applySettings,
+		loadSettings,
+		saveSettings,
+		seenWeather,
+	} from '$/lib/settings';
 
 	function syncButtons(dialog: HTMLDialogElement) {
 		const settings = loadSettings();
@@ -446,6 +487,18 @@ const folders = [
 				'aria-pressed',
 				String(settings[key] === button.dataset.value),
 			);
+		}
+		// easter eggs stay ???.thm until that weather has been seen
+		const seen = seenWeather();
+		for (const button of dialog.querySelectorAll<HTMLButtonElement>(
+			'[data-egg]',
+		)) {
+			const found =
+				seen.includes(button.dataset.egg!) ||
+				settings.theme === button.dataset.value;
+			button.disabled = !found;
+			button.textContent = found ? button.dataset.label! : '???.thm';
+			button.title = found ? '' : 'not found yet';
 		}
 		// on/off files
 		for (const button of dialog.querySelectorAll<HTMLButtonElement>(
