@@ -1,14 +1,14 @@
 ---
-import { Image } from 'astro:assets';
-
 import akechiblink from '$/assets/blinkers/000-akechiblinkie.gif';
 import tsukasablink from '$/assets/blinkers/020-tenmatsukasagif.gif';
 import favsIcon from '$/assets/site/rooms/favs.svg';
 import graphicsIcon from '$/assets/site/rooms/graphics.svg';
+import linksIcon from '$/assets/site/rooms/links.svg';
 import mediaIcon from '$/assets/site/rooms/media.svg';
 import projectsIcon from '$/assets/site/rooms/projects.svg';
 import quizzesIcon from '$/assets/site/rooms/quizzes.svg';
 import shrinesIcon from '$/assets/site/rooms/shrines.svg';
+import tarotIcon from '$/assets/site/rooms/tarot.svg';
 import babyharpsealstamp from '$/assets/stamps/stampbabyharpseal.png';
 import babysealstamp from '$/assets/stamps/stampbabyseal.gif';
 import babysealstamp2 from '$/assets/stamps/stampbabyseal2.gif';
@@ -16,6 +16,163 @@ import nikostamp from '$/assets/stamps/stampniko.gif';
 import BackLink from '$/components/BackLink.astro';
 import Section from '$/components/Section.astro';
 import MainLayout from '$/layouts/MainLayout.astro';
+
+interface Graphic {
+	src: string;
+	alt: string;
+	w: number;
+	h: number;
+	// pixel art, scale without blur
+	pixel?: boolean;
+	// hidden link, glitter on hover
+	secret?: string;
+	sparkles?: number;
+	sparkleSizes?: number[];
+}
+
+interface Glitter {
+	// edge spot in %, pushed outward in px
+	x: number;
+	y: number;
+	dx: number;
+	dy: number;
+	size: number;
+	delay: number;
+	dur: number;
+}
+
+// seeded so the glitter spots stay put between builds
+let seed = 7;
+const rand = () => {
+	seed = (seed * 16807) % 2147483647;
+	return seed / 2147483647;
+};
+const between = (min: number, max: number) =>
+	Math.round(min + rand() * (max - min));
+
+// spots hug the edges & spill well past them
+const glitter = (count: number, sizes: number[]): Glitter[] =>
+	Array.from({ length: count }, (_, i) => {
+		const along = between(-5, 105);
+		// px past the edge, mostly outside
+		const out = between(-6, 36);
+		const side = i % 4;
+		return {
+			x: [along, 100, along, 0][side],
+			y: [0, along, 100, along][side],
+			dx: [0, out, 0, -out][side],
+			dy: [-out, 0, out, 0][side],
+			size: sizes[between(0, sizes.length - 1)],
+			delay: between(0, 1400),
+			dur: between(800, 2000),
+		};
+	});
+
+const cardsPage = '/library/tarot/cards/';
+
+const asset = (
+	img: { src: string; width: number; height: number },
+	alt: string,
+	pixel = true,
+): Graphic => ({ src: img.src, alt, w: img.width, h: img.height, pixel });
+
+const p5 = (name: string): Graphic => ({
+	src: `/quiz/p5/${name}.png`,
+	alt: `${name} p5 quiz badge`,
+	w: 300,
+	h: 120,
+});
+
+const seal = (name: string): Graphic => ({
+	src: `/quiz/seal/${name}.png`,
+	alt: `${name} seal quiz card`,
+	w: 400,
+	h: 560,
+});
+
+const tarotBack: Graphic = {
+	src: '/tarot/back.png',
+	alt: 'pixel tarot card back',
+	w: 110,
+	h: 191,
+	pixel: true,
+	secret: cardsPage,
+};
+
+// every row fills the box and its graphics share one height, like the quizzes
+// stamps & badges first, everything else after
+const rows: Graphic[][] = [
+	[
+		asset(akechiblink, 'Akechi Blinker'),
+		asset(tsukasablink, 'Tsukasa Blinker'),
+		{
+			src: '/button.gif',
+			alt: 'MISTAKEMP4 site button',
+			w: 88,
+			h: 31,
+			pixel: true,
+		},
+	],
+	[
+		asset(nikostamp, 'Niko Stamp'),
+		asset(babysealstamp, 'Baby Seal Stamp'),
+		asset(babysealstamp2, 'Baby Seals Stamp'),
+		asset(babyharpsealstamp, 'Baby Harp Seal Stamp'),
+	],
+	[
+		{
+			src: 'https://media1.tenor.com/m/H39-m7ma3q4AAAAC/va-11-hall-a.gif',
+			alt: 'VA-11 Hall-A Stamp',
+			w: 109,
+			h: 66,
+			pixel: true,
+		},
+		{
+			src: 'https://media1.tenor.com/m/P6vTkRP-_KEAAAAC/va-11-hall-a.gif',
+			alt: 'VA-11 Hall-A Stamp',
+			w: 109,
+			h: 66,
+			pixel: true,
+		},
+		{
+			src: 'https://media1.tenor.com/m/DyvI7tVc4x8AAAAd/va-11-hall-a.gif',
+			alt: 'VA-11 Hall-A Stamp',
+			w: 109,
+			h: 66,
+			pixel: true,
+		},
+		{
+			src: 'https://media1.tenor.com/m/Fe7mlaRCrgQAAAAC/va-11-hall-a.gif',
+			alt: 'VA-11 Hall-A Stamp',
+			w: 99,
+			h: 56,
+			pixel: true,
+		},
+	],
+	[
+		asset(favsIcon, 'pixel heart'),
+		asset(mediaIcon, 'pixel tv'),
+		asset(shrinesIcon, 'pixel pentacle'),
+		asset(quizzesIcon, 'pixel quiz sheet'),
+		asset(graphicsIcon, 'pixel painting'),
+		asset(projectsIcon, 'pixel chart window'),
+		asset(linksIcon, 'pixel links'),
+		{
+			...asset(tarotIcon, 'pixel tarot card'),
+			secret: cardsPage,
+			sparkles: 6,
+			sparkleSizes: [8, 12, 16, 20, 28],
+		},
+	],
+	[p5('ren'), p5('ryuji')],
+	[p5('morgana'), p5('ann')],
+	[p5('yusuke'), p5('makoto')],
+	[p5('haru'), p5('futaba')],
+	[p5('akechi'), p5('kasumi')],
+	[tarotBack, seal('agu'), seal('damnseal')],
+	[seal('hiyori'), seal('katsunori'), seal('niko')],
+	[seal('ponsuke'), seal('tsuki'), seal('yochan')],
+];
 ---
 
 <MainLayout>
@@ -25,50 +182,159 @@ import MainLayout from '$/layouts/MainLayout.astro';
 			Here is a collection of all the graphics I have made. Feel free to use
 			them with or without credit.
 		</p>
-		<Image src={akechiblink} alt="Akechi Blinker" />
-		<Image src={tsukasablink} alt="Tsukasa Blinker" />
-
-		<p class="icons">
-			<Image src={favsIcon} alt="pixel heart" height={72} />
-			<Image src={mediaIcon} alt="pixel tv" height={72} />
-			<Image src={shrinesIcon} alt="pixel pentacle" height={72} />
-			<Image src={quizzesIcon} alt="pixel quiz sheet" height={72} />
-			<Image src={graphicsIcon} alt="pixel painting" height={72} />
-			<Image src={projectsIcon} alt="pixel chart window" height={72} />
-		</p>
-
-		<p>
-			<Image src={nikostamp} alt="Niko Stamp" />
-			<Image src={babysealstamp} alt="Baby Seal Stamp" />
-			<Image src={babysealstamp2} alt="Baby Seals Stamp" />
-			<Image src={babyharpsealstamp} alt="Baby Harp Seal Stamp" />
-		</p>
-
-		<p>
-			<img
-				src="https://media1.tenor.com/m/H39-m7ma3q4AAAAC/va-11-hall-a.gif"
-				alt="VA-11 Hall-A GIF"
-			/>
-			<img
-				src="https://media1.tenor.com/m/P6vTkRP-_KEAAAAC/va-11-hall-a.gif"
-				alt="VA-11 Hall-A GIF"
-			/>
-			<img
-				src="https://media1.tenor.com/m/DyvI7tVc4x8AAAAd/va-11-hall-a.gif"
-				alt="VA-11 Hall-A GIF"
-			/>
-			<img
-				src="https://media1.tenor.com/m/Fe7mlaRCrgQAAAAC/va-11-hall-a.gif"
-				alt="VA-11 Hall-A GIF"
-			/>
-		</p>
+		<div class="gallery">
+			{
+				rows.map(row => (
+					<div class="row">
+						{row.map(g => {
+							const img = (
+								<img
+									class:list={['art', { pixel: g.pixel }]}
+									src={g.src}
+									alt={g.alt}
+									title={g.alt}
+									width={g.w}
+									height={g.h}
+									loading="lazy"
+								/>
+							);
+							return g.secret ?
+									<a
+										class="secret"
+										href={g.secret}
+										style={`--shape: ${g.w / g.h}`}
+									>
+										{img}
+										{glitter(
+											g.sparkles ?? 10,
+											g.sparkleSizes ?? [16, 20, 28, 32, 40],
+										).map(spot => (
+											<img
+												class="glitter"
+												src="/graphics/glitter.webp"
+												alt=""
+												width="20"
+												height="20"
+												style={`left: calc(${spot.x}% + ${spot.dx}px); top: calc(${spot.y}% + ${spot.dy}px); width: ${spot.size}px; height: ${spot.size}px; --delay: ${spot.delay}ms; --dur: ${spot.dur}ms`}
+											/>
+										))}
+									</a>
+								:	<span style={`--shape: ${g.w / g.h}`}>{img}</span>;
+						})}
+					</div>
+				))
+			}
+		</div>
 	</Section>
 </MainLayout>
 
 <style>
-	.icons {
+	.gallery {
+		display: grid;
+		gap: 8px;
+	}
+
+	.row {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 10px;
+		gap: 8px;
+	}
+
+	/* width in proportion to the shape = same height for the whole row */
+	.row > * {
+		flex: var(--shape) 1 0;
+		min-width: 0;
+	}
+
+	.row .art {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.pixel {
+		image-rendering: pixelated;
+	}
+
+	/* secret links to the tarot cards: tilt, soft tan glow & glitter */
+	.secret {
+		position: relative;
+	}
+
+	/* glitter spills over the neighbours */
+	.secret:hover,
+	.secret:focus-visible {
+		z-index: 1;
+	}
+
+	.secret .art {
+		transition:
+			transform 0.18s steps(4),
+			filter 0.18s;
+	}
+
+	.secret:hover .art,
+	.secret:focus-visible .art {
+		transform: rotate(4deg);
+		filter: drop-shadow(0 0 4px rgb(176 155 131 / 55%));
+	}
+
+	.secret:focus-visible {
+		outline: none;
+	}
+
+	.glitter {
+		pointer-events: none;
+
+		position: absolute;
+		transform: translate(-50%, -50%);
+
+		opacity: 0;
+		filter: drop-shadow(0 0 1px rgb(0 0 0 / 70%));
+
+		image-rendering: pixelated;
+	}
+
+	.secret:hover .glitter,
+	.secret:focus-visible .glitter {
+		animation: twinkle var(--dur) ease-in-out var(--delay) infinite;
+	}
+
+	@keyframes twinkle {
+		0%,
+		100% {
+			opacity: 0;
+		}
+
+		50% {
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.secret .art {
+			transition: none;
+		}
+
+		.secret:hover .glitter,
+		.secret:focus-visible .glitter {
+			opacity: 0.8;
+			animation: none;
+		}
+	}
+
+	@media (width <= 500px) {
+		.row {
+			flex-direction: column;
+			align-items: center;
+		}
+
+		.row > * {
+			flex: none;
+		}
+
+		.row .art {
+			width: auto;
+			max-width: 100%;
+		}
 	}
 </style>
