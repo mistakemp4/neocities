@@ -1,0 +1,525 @@
+---
+// site settings as a little file explorer. choices are saved in
+// localStorage 'site-settings'; MainLayout applies them before paint
+const folders = [
+	{
+		name: 'themes',
+		key: 'theme',
+		files: [
+			['primary', 'primary+.thm'],
+			['mocha', 'catppuccin-mocha.thm'],
+			['orange', 'orange.thm'],
+			['dark', 'dark.thm'],
+			['light', 'light.thm'],
+			['starry', 'starry.thm'],
+			['foggy', 'foggy.thm'],
+		],
+	},
+	{
+		name: 'cursors',
+		key: 'cursor',
+		files: [
+			['theme', 'match-theme.cur'],
+			['normal', 'off.cur'],
+		],
+	},
+	{
+		name: 'trails',
+		key: 'trail',
+		files: [
+			['off', 'off.exe'],
+			['glitter', 'glitter.exe'],
+			['fairy', 'fairy-dust.exe'],
+			['ghost', 'ghost.exe'],
+		],
+	},
+];
+---
+
+<style>
+	.open-button {
+		display: flex;
+		gap: 6px;
+		align-items: center;
+
+		width: 100%;
+		padding: 2px 4px;
+		border: 1px solid var(--darker-border-color);
+
+		font: inherit;
+		color: var(--sidebar-text-color);
+		text-align: left;
+
+		background: var(--article-bg);
+
+		&:hover {
+			color: var(--nav-link-color);
+		}
+	}
+
+	dialog {
+		width: min(340px, calc(100vw - 32px));
+		padding: 0;
+		border: 2px solid var(--darker-border-color);
+
+		font-family: var(--font-pixel);
+		font-size: 18px;
+		color: var(--article-text-color);
+
+		background: var(--bg);
+
+		&::backdrop {
+			background: rgb(0 0 0 / 50%);
+		}
+	}
+
+	.bar {
+		display: flex;
+		justify-content: space-between;
+
+		padding: 0 4px 0 8px;
+
+		color: var(--article-text-color);
+
+		background: var(--button-bg);
+
+		button {
+			padding: 0 4px;
+			border: none;
+
+			font: inherit;
+			color: inherit;
+
+			background: none;
+		}
+	}
+
+	.body {
+		padding: 8px 10px 10px;
+	}
+
+	.hello {
+		margin: 0 0 8px;
+		color: var(--sidebar-text-color);
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.files {
+		padding-left: 22px;
+	}
+
+	.row {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+
+		width: 100%;
+		padding: 0 4px;
+		border: none;
+
+		font: inherit;
+		color: inherit;
+		text-align: left;
+
+		background: none;
+
+		&:hover:not(:disabled) {
+			color: var(--nav-link-color);
+		}
+
+		&[aria-pressed='true'] {
+			color: var(--accent-red);
+		}
+
+		&[aria-pressed='true']::after {
+			content: '✓';
+		}
+
+		&:disabled {
+			cursor: default;
+			opacity: 0.5;
+		}
+	}
+
+	.folder::before,
+	.file::before {
+		content: '';
+		flex: none;
+	}
+
+	.folder::before {
+		width: 14px;
+		height: 11px;
+		background: var(--yellow);
+		box-shadow: inset 0 3px 0 rgb(0 0 0 / 35%);
+	}
+
+	.file::before {
+		width: 10px;
+		height: 12px;
+		background: var(--article-text-color);
+	}
+
+	.status {
+		margin: 8px 0 0;
+		font-size: 15px;
+		color: var(--sidebar-text-color);
+	}
+</style>
+
+<style is:global>
+	/* themes: each swaps primary+'s colour variables (Base.astro) */
+	html[data-theme='mocha'] {
+		/* catppuccin mocha, https://catppuccin.com/palette */
+		--bg: #11111b;
+		--header-bg: #181825;
+		--nav-bg: #181825;
+		--article-bg: #1e1e2e;
+		--button-bg: #45475a;
+		--border-color: #313244;
+		--sidebar-text-color: #a6adc8;
+		--article-text-color: #cdd6f4;
+		--article-heading-color: #b4befe;
+		--nav-link-color: #f5c2e7;
+		--darker-border-color: #45475a;
+		--accent-red: #f38ba8;
+		--brown: #313244;
+		--brown-dark: #181825;
+		--brown-black: #11111b;
+		--yellow: #f9e2af;
+		--blue-grey: #9399b2;
+		--blue-light: #89b4fa;
+	}
+
+	html[data-theme='orange'] {
+		--bg: #140b06;
+		--header-bg: #1c0f08;
+		--nav-bg: #1a0e07;
+		--article-bg: #24140b;
+		--button-bg: #5a2e14;
+		--border-color: #3a2010;
+		--sidebar-text-color: #e0b48c;
+		--article-text-color: #f3d9c2;
+		--article-heading-color: #ff8a1f;
+		--nav-link-color: #ffb35c;
+		--darker-border-color: #5a2e14;
+		--accent-red: #ff4d1a;
+		--brown: #7a3a14;
+		--brown-dark: #3a1d0c;
+		--brown-black: #1a0d05;
+		--yellow: #ffc233;
+		--blue-grey: #e0a070;
+		--blue-light: #ffd27a;
+	}
+
+	html[data-theme='dark'] {
+		--bg: #121212;
+		--header-bg: #1a1a1a;
+		--nav-bg: #1a1a1a;
+		--article-bg: #1e1e1e;
+		--button-bg: #3a3a3a;
+		--border-color: #2c2c2c;
+		--sidebar-text-color: #bdbdbd;
+		--article-text-color: #e0e0e0;
+		--article-heading-color: #fff;
+		--nav-link-color: #8ab4f8;
+		--darker-border-color: #444;
+		--accent-red: #ff5c5c;
+		--brown: #333;
+		--brown-dark: #262626;
+		--brown-black: #181818;
+		--yellow: #f2c94c;
+		--blue-grey: #9aa0a6;
+		--blue-light: #8ab4f8;
+	}
+
+	html[data-theme='light'] {
+		--bg: #f4f4f4;
+		--header-bg: #e8e8e8;
+		--nav-bg: #ececec;
+		--article-bg: #fff;
+		--button-bg: #e0e0e0;
+		--border-color: #d0d0d0;
+		--sidebar-text-color: #444;
+		--article-text-color: #1a1a1a;
+		--article-heading-color: #000;
+		--nav-link-color: #1a5fd0;
+		--darker-border-color: #b0b0b0;
+		--accent-red: #d0021b;
+		--brown: #ddd;
+		--brown-dark: #e8e8e8;
+		--brown-black: #f2f2f2;
+		--yellow: #8a6d00;
+		--blue-grey: #555;
+		--blue-light: #1a5fd0;
+
+		color-scheme: light;
+	}
+
+	/* goes with the star shower */
+	html[data-theme='starry'] {
+		--bg: #0c1030;
+		--header-bg: #10153a;
+		--nav-bg: #0f1436;
+		--article-bg: #141a44;
+		--button-bg: #2a3270;
+		--border-color: #222a60;
+		--sidebar-text-color: #9aa3d6;
+		--article-text-color: #cfd6ff;
+		--article-heading-color: #e6ebff;
+		--nav-link-color: #7fd0ff;
+		--darker-border-color: #343e86;
+		--accent-red: #ff7ab8;
+		--brown: #1d2456;
+		--brown-dark: #161c4a;
+		--brown-black: #0f1438;
+		--yellow: #ffe28a;
+		--blue-grey: #8a94c8;
+		--blue-light: #7fd0ff;
+	}
+
+	/* goes with the fog: eerie graveyard, mid-light greys & moss */
+	html[data-theme='foggy'] {
+		--bg: #8c958f;
+		--header-bg: #7f8882;
+		--nav-bg: #78817b;
+		--article-bg: #a7b0aa;
+		--button-bg: #7b847e;
+		--border-color: #7b847e;
+		--sidebar-text-color: #222823;
+		--article-text-color: #1c211e;
+		--article-heading-color: #2f3a34;
+		--nav-link-color: #3d2f4a;
+		--darker-border-color: #5f6862;
+		--accent-red: #6b2a35;
+		--brown: #59605b;
+		--brown-dark: #6a726c;
+		--brown-black: #959e98;
+		--yellow: #4d4a1e;
+		--blue-grey: #4d5a63;
+		--blue-light: #2e4a5e;
+
+		color-scheme: light;
+	}
+
+	/* pixel arrow in the theme's colour; links, buttons & text boxes keep their own */
+	html[data-cursor='theme'] {
+		cursor:
+			url('/cursors/arrow-primary.png') 0 0,
+			auto;
+	}
+
+	html[data-cursor='theme'][data-theme='mocha'] {
+		cursor:
+			url('/cursors/arrow-mocha.png') 0 0,
+			auto;
+	}
+
+	html[data-cursor='theme'][data-theme='orange'] {
+		cursor:
+			url('/cursors/arrow-orange.png') 0 0,
+			auto;
+	}
+
+	html[data-cursor='theme'][data-theme='dark'] {
+		cursor:
+			url('/cursors/arrow-dark.png') 0 0,
+			auto;
+	}
+
+	html[data-cursor='theme'][data-theme='light'] {
+		cursor:
+			url('/cursors/arrow-light.png') 0 0,
+			auto;
+	}
+
+	html[data-cursor='theme'][data-theme='starry'] {
+		cursor:
+			url('/cursors/arrow-starry.png') 0 0,
+			auto;
+	}
+
+	html[data-cursor='theme'][data-theme='foggy'] {
+		cursor:
+			url('/cursors/arrow-foggy.png') 0 0,
+			auto;
+	}
+</style>
+
+<div class="settings">
+	<button type="button" class="open-button file" data-settings-open>
+		settings.exe
+	</button>
+	<dialog data-settings aria-label="site settings">
+		<div class="bar">
+			<span>my computer / settings</span>
+			<button type="button" data-settings-close aria-label="close">[x]</button>
+		</div>
+		<div class="body">
+			<p class="hello" data-settings-hello hidden>
+				hi! pick how the site looks. you can change it later from settings.exe
+				in the sidebar.
+			</p>
+			<ul>
+				{
+					folders.map(folder => (
+						<li>
+							<button
+								type="button"
+								class="row folder"
+								aria-expanded="false"
+								data-folder
+							>
+								{folder.name}/
+							</button>
+							<ul class="files" hidden>
+								{folder.files.map(([value, label]) => (
+									<li>
+										<button
+											type="button"
+											class="row file"
+											aria-pressed="false"
+											data-setting={folder.key}
+											data-value={value}
+										>
+											{label}
+										</button>
+									</li>
+								))}
+							</ul>
+						</li>
+					))
+				}
+				<li>
+					<button
+						type="button"
+						class="row folder"
+						aria-expanded="false"
+						data-folder
+					>
+						extras/
+					</button>
+					<ul class="files" hidden>
+						<li>
+							<button
+								type="button"
+								class="row file"
+								aria-pressed="true"
+								data-toggle="seal"
+							>
+								seal-pet.exe
+							</button>
+						</li>
+						<li>
+							<button
+								type="button"
+								class="row file"
+								aria-pressed="true"
+								data-toggle="weather"
+							>
+								weather.exe
+							</button>
+						</li>
+					</ul>
+				</li>
+			</ul>
+			<p class="status">✓ = on. weather.exe: rare fog or star showers</p>
+		</div>
+	</dialog>
+</div>
+
+<script>
+	import { applySettings, loadSettings, saveSettings } from '$/lib/settings';
+
+	function syncButtons(dialog: HTMLDialogElement) {
+		const settings = loadSettings();
+		for (const button of dialog.querySelectorAll<HTMLButtonElement>(
+			'[data-setting]',
+		)) {
+			const key = button.dataset.setting as keyof typeof settings;
+			button.setAttribute(
+				'aria-pressed',
+				String(settings[key] === button.dataset.value),
+			);
+		}
+		// on/off files
+		for (const button of dialog.querySelectorAll<HTMLButtonElement>(
+			'[data-toggle]',
+		)) {
+			const key = button.dataset.toggle as 'seal' | 'weather';
+			button.setAttribute('aria-pressed', String(settings[key] === 'on'));
+		}
+	}
+
+	function setup() {
+		const dialog = document.querySelector<HTMLDialogElement>(
+			'dialog[data-settings]',
+		);
+		if (!dialog) return;
+		syncButtons(dialog);
+
+		document
+			.querySelector('[data-settings-open]')
+			?.addEventListener('click', () => {
+				syncButtons(dialog);
+				dialog.showModal();
+			});
+		dialog
+			.querySelector('[data-settings-close]')
+			?.addEventListener('click', () => dialog.close());
+		// click on the backdrop closes it
+		dialog.addEventListener('click', event => {
+			if (event.target === dialog) dialog.close();
+		});
+		dialog.addEventListener('close', () => {
+			saveSettings(loadSettings());
+		});
+
+		dialog.addEventListener('click', event => {
+			if (!(event.target instanceof Element)) return;
+			const folder = event.target.closest<HTMLButtonElement>('[data-folder]');
+			if (folder) {
+				const open = folder.getAttribute('aria-expanded') !== 'true';
+				folder.setAttribute('aria-expanded', String(open));
+				folder.nextElementSibling?.toggleAttribute('hidden', !open);
+				return;
+			}
+			const settings = loadSettings();
+			const toggle = event.target.closest<HTMLButtonElement>('[data-toggle]');
+			if (toggle) {
+				const key = toggle.dataset.toggle as 'seal' | 'weather';
+				saveSettings({
+					...settings,
+					[key]: settings[key] === 'on' ? 'off' : 'on',
+				});
+				applySettings();
+				syncButtons(dialog);
+				return;
+			}
+			const file = event.target.closest<HTMLButtonElement>('[data-setting]');
+			if (!file) return;
+			saveSettings({
+				...settings,
+				[file.dataset.setting!]: file.dataset.value,
+			});
+			applySettings();
+			syncButtons(dialog);
+		});
+
+		// first visit: pop up on the home page
+		if (
+			location.pathname === '/' &&
+			localStorage.getItem('site-settings') === null
+		) {
+			dialog.querySelector('[data-settings-hello]')?.removeAttribute('hidden');
+			dialog.showModal();
+		}
+	}
+
+	document.addEventListener('astro:page-load', setup);
+</script>
