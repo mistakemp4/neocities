@@ -107,6 +107,8 @@ class Seal {
 	roamer: HTMLCanvasElement;
 	roamCtx: CanvasRenderingContext2D;
 	petButton: HTMLButtonElement | null;
+	note: HTMLElement | null;
+	homeButton: HTMLButtonElement | null;
 	raw: Record<Mood, Sprites>;
 	graded = new Map<string, HTMLCanvasElement[]>();
 	time: TimeKey = timeKey();
@@ -142,6 +144,9 @@ class Seal {
 		this.shadowCanvas = box.querySelector('[data-seal-shadow]')!;
 		this.sealCanvas = box.querySelector('[data-seal-sprite]')!;
 		this.petButton = box.querySelector('[data-seal-pet]');
+		this.note = box.parentElement?.querySelector('[data-seal-note]') ?? null;
+		this.homeButton =
+			box.parentElement?.querySelector('[data-seal-home]') ?? null;
 		this.ctx = this.sealCanvas.getContext('2d')!;
 		this.shadowCtx = this.shadowCanvas.getContext('2d')!;
 		for (const canvas of [this.sealCanvas, this.shadowCanvas]) {
@@ -230,10 +235,6 @@ class Seal {
 			);
 		} else {
 			sessionStorage.removeItem(ROAM_KEY);
-		}
-		if (this.petButton) {
-			this.petButton.textContent =
-				this.roaming ? 'call the seal home' : 'pet the seal';
 		}
 	}
 
@@ -547,6 +548,8 @@ class Seal {
 
 	// on the page it keeps its daytime colours
 	drawRoam(sx: number, sy: number) {
+		// keep it on screen, even after the window shrinks
+		[this.px, this.py] = this.clampPage(this.px, this.py);
 		const c = this.roamCtx;
 		c.clearRect(0, 0, 24, 24);
 		if (!this.grab) {
@@ -564,6 +567,33 @@ class Seal {
 		);
 		this.roamer.style.left = `${Math.round(this.px)}px`;
 		this.roamer.style.top = `${Math.round(this.py)}px`;
+	}
+
+	// the little note under the island
+	status() {
+		if (this.grab) return 'wheee!';
+		if (this.roaming) {
+			if (this.activity === 'sleep') return 'napping out on the page';
+			if (this.activity === 'mess') return 'out messing with your words';
+			return 'out exploring the page! drag it back or';
+		}
+		if (this.next === 'sleep' || this.activity === 'sleep') {
+			return this.activity === 'sleep' ?
+					'asleep in the castle zzz'
+				:	'heading to bed';
+		}
+		if (this.next === 'play' || this.activity === 'play')
+			return 'playing with the coconut';
+		if (this.activity === 'pet') return 'happy! <3';
+		if (this.activity === 'wake') return 'popping out of the sand';
+		return 'waddling around';
+	}
+
+	showStatus() {
+		const text = this.status();
+		if (this.note && this.note.textContent !== text)
+			this.note.textContent = text;
+		if (this.homeButton) this.homeButton.hidden = !this.roaming;
 	}
 
 	// where the sprite's top-left is on screen, & how big a sprite px is
@@ -686,6 +716,7 @@ class Seal {
 		addEventListener('pointermove', event => {
 			this.mouse = [event.clientX, event.clientY];
 		});
+		this.homeButton?.addEventListener('click', () => this.goHome());
 		this.petButton?.addEventListener('click', () => {
 			if (this.roaming) this.goHome();
 			else this.pet();
@@ -716,6 +747,7 @@ class Seal {
 		if (timeKey() !== this.time) this.setTime();
 		this.update(now, dt);
 		this.draw(now);
+		this.showStatus();
 		if (this.roaming && now - this.savedAt > 1000) {
 			this.savedAt = now;
 			this.save();

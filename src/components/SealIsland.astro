@@ -3,20 +3,54 @@
 // it persists across page changes so the seal keeps doing its thing
 ---
 
-<div class="seal-island" data-seal-box transition:persist="seal-island">
-	<img
-		data-seal-bg
-		src="/seal/island-noon.webp"
-		alt="a tiny pixel beach island with a palm tree, a sandcastle and a coconut"
-		width="150"
-		height="136"
-	/>
-	<canvas data-seal-shadow class="shadow" aria-hidden="true"></canvas>
-	<canvas data-seal-sprite aria-hidden="true"></canvas>
-	<button type="button" class="pet-button" data-seal-pet>pet the seal</button>
+<div class="seal-wrap" transition:persist="seal-island">
+	<div class="seal-island" data-seal-box>
+		<img
+			data-seal-bg
+			src="/seal/island-noon.webp"
+			alt="a tiny pixel beach island with a palm tree, a sandcastle and a coconut"
+			width="150"
+			height="136"
+		/>
+		<canvas data-seal-shadow class="shadow" aria-hidden="true"></canvas>
+		<canvas data-seal-sprite aria-hidden="true"></canvas>
+		<button type="button" class="pet-button" data-seal-pet>pet the seal</button>
+	</div>
+	<p class="seal-note">
+		<span data-seal-note>the seal is waking up</span>
+		<button type="button" data-seal-home hidden>call it home</button>
+	</p>
 </div>
 
 <style>
+	.seal-note {
+		margin: 2px 0 0;
+		font-size: 14px;
+		color: var(--sidebar-text-color);
+		text-align: center;
+
+		button {
+			display: block;
+
+			margin: 2px auto 0;
+			padding: 0 6px;
+			border: 1px solid var(--darker-border-color);
+
+			font: inherit;
+			color: var(--article-text-color);
+
+			background: var(--article-bg);
+
+			&:hover {
+				color: var(--nav-link-color);
+			}
+
+			&[hidden] {
+				display: none;
+			}
+		}
+	}
+
 	.seal-island {
 		touch-action: none;
 		cursor:
