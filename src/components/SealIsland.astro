@@ -1,0 +1,128 @@
+---
+// seal island sidebar box; the seal lives in src/lib/seal.ts.
+// it persists across page changes so the seal keeps doing its thing
+---
+
+<div class="seal-island" data-seal-box transition:persist="seal-island">
+	<img
+		data-seal-bg
+		src="/seal/island-noon.webp"
+		alt="a tiny pixel beach island with a palm tree, a sandcastle and a coconut"
+		width="150"
+		height="136"
+	/>
+	<canvas data-seal-shadow class="shadow" aria-hidden="true"></canvas>
+	<canvas data-seal-sprite aria-hidden="true"></canvas>
+	<button type="button" class="pet-button" data-seal-pet>pet the seal</button>
+</div>
+
+<style>
+	.seal-island {
+		touch-action: none;
+		cursor:
+			url('/seal/point.png') 6 0,
+			pointer;
+
+		position: relative;
+
+		width: 150px;
+		height: 136px;
+		margin-inline: auto;
+
+		&.over-seal {
+			cursor:
+				url('/seal/point.png') 6 0,
+				grab;
+		}
+
+		&.grabbing {
+			cursor:
+				url('/seal/grab.png') 11 11,
+				grabbing;
+		}
+
+		@container (width <= 800px) {
+			width: 300px;
+			height: 272px;
+		}
+	}
+
+	img,
+	canvas {
+		user-select: none;
+
+		position: absolute;
+		inset: 0;
+
+		width: 100%;
+		height: 100%;
+
+		image-rendering: pixelated;
+	}
+
+	img {
+		pointer-events: none;
+	}
+
+	.shadow {
+		mix-blend-mode: multiply;
+	}
+
+	/* only for keyboards: shows up when tabbed to */
+	.pet-button {
+		position: absolute;
+		inset-block-end: 2px;
+		inset-inline-start: 2px;
+
+		padding: 0 4px;
+		border: 1px solid var(--darker-border-color);
+
+		font: inherit;
+		font-size: 14px;
+		color: var(--article-text-color);
+
+		opacity: 0;
+		background: var(--article-bg);
+
+		&:focus-visible {
+			opacity: 1;
+		}
+	}
+</style>
+
+<style is:global>
+	html[data-seal='off'] [data-seal-section] {
+		display: none;
+	}
+
+	/* the seal out on the page */
+	.seal-roamer {
+		touch-action: none;
+		cursor:
+			url('/seal/point.png') 6 0,
+			grab;
+
+		position: fixed;
+		z-index: 9500;
+
+		width: 48px;
+		height: 48px;
+
+		image-rendering: pixelated;
+	}
+
+	/* holding the seal: grab fist everywhere */
+	html.seal-grabbing,
+	html.seal-grabbing * {
+		cursor:
+			url('/seal/grab.png') 11 11,
+			grabbing !important;
+		user-select: none;
+	}
+</style>
+
+<script>
+	import { setupSeal } from '$/lib/seal';
+
+	document.addEventListener('astro:page-load', () => void setupSeal());
+</script>
