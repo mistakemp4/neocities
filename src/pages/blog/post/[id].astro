@@ -200,6 +200,20 @@ const { Content } = await render(post);
 		background: var(--brown-dark);
 	}
 
+	.content :global(table) {
+		border-collapse: collapse;
+		width: 100%;
+		margin: 12px 0;
+	}
+
+	.content :global(th),
+	.content :global(td) {
+		padding: 4px 8px;
+		border: 1px solid var(--darker-border-color);
+		text-align: left;
+		vertical-align: top;
+	}
+
 	/* thin dotted line through every colour */
 	.content :global(hr) {
 		height: 2px;
