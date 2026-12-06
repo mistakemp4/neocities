@@ -26,9 +26,19 @@ const show = `$store.tooltip.set(${JSON.stringify(title)}, ${JSON.stringify(deta
 
 <li
 	data-tooltip={!noHover}
+	tabindex={noHover ? undefined : 0}
 	x-on:mouseenter={!noHover && show}
 	x-on:mouseleave={!noHover && '$store.tooltip.hide()'}
+	x-on:focus={!noHover && `${show}; $store.tooltip.place($el)`}
+	x-on:blur={!noHover && '$store.tooltip.hide()'}
 >
 	<Image src={image} {alt} width={size} height={size} layout="constrained" />
 	<slot />
 </li>
+
+<style>
+	li:focus-visible {
+		outline: 1px solid var(--nav-link-color);
+		outline-offset: 1px;
+	}
+</style>

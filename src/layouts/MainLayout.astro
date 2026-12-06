@@ -26,33 +26,39 @@ import { formatDate, getSortedBlogPosts } from '$/lib/blog';
 
 import Base from './Base.astro';
 
+interface Props {
+	title?: string;
+}
+
+const { title } = Astro.props;
 const posts = (await getSortedBlogPosts()).slice(0, 3);
 ---
 
 <ClientRouter />
-<Base bodyClass="main-layout">
+<Base title={title} bodyClass="main-layout">
 	<Font cssVariable="--font-vt323" slot="head" />
 	<Font cssVariable="--font-dotgothic" slot="head" />
 	<slot name="head" slot="head" />
 	<!-- theme & cursor before the first paint (src/lib/settings.ts does the rest) -->
 	<script is:inline slot="head">
 		(() => {
-			// the visit's rare weather, rolled once per tab session:
-			// fog by day, a star shower by night, about 1 in 12. ?weather=fog|stars|none forces it
+			// the visit's rare weather, rolled once per tab session, about 1 in 12:
+			// fog by day, a star shower by night, and half the time snow in winter.
+			// ?weather=fog|stars|snow|none forces it
 			const forced = new URLSearchParams(location.search).get('weather');
-			if (['fog', 'stars', 'none'].includes(forced)) {
+			if (['fog', 'stars', 'snow', 'none'].includes(forced)) {
 				sessionStorage.setItem('site-weather', forced);
 			} else if (sessionStorage.getItem('site-weather') === null) {
-				const hour = new Date().getHours();
+				const now = new Date();
+				const hour = now.getHours();
 				const day = hour >= 6 && hour < 19;
+				// december to february
+				const winter = [11, 0, 1].includes(now.getMonth());
 				const roll = Math.random() < 1 / 12;
-				sessionStorage.setItem(
-					'site-weather',
-					roll ?
-						day ? 'fog'
-						:	'stars'
-					:	'none',
-				);
+				let weather = 'none';
+				if (roll) weather = day ? 'fog' : 'stars';
+				if (roll && winter && Math.random() < 0.5) weather = 'snow';
+				sessionStorage.setItem('site-weather', weather);
 			}
 			const apply = () => {
 				let saved = {};
@@ -63,10 +69,11 @@ const posts = (await getSortedBlogPosts()).slice(0, 3);
 				}
 				// same rules as effective() in src/lib/settings.ts
 				const rolled = sessionStorage.getItem('site-weather');
+				const themes = { stars: 'starry', fog: 'foggy', snow: 'snowy' };
 				let theme = saved.theme ?? 'primary';
-				if (!['starry', 'foggy'].includes(theme) && saved.weather !== 'off') {
-					if (rolled === 'stars') theme = 'starry';
-					if (rolled === 'fog') theme = 'foggy';
+				const own = Object.values(themes).includes(theme);
+				if (!own && saved.weather !== 'off' && themes[rolled]) {
+					theme = themes[rolled];
 				}
 				document.documentElement.dataset.theme = theme;
 				document.documentElement.dataset.cursor =
@@ -82,11 +89,12 @@ const posts = (await getSortedBlogPosts()).slice(0, 3);
 		})();
 	</script>
 	<ThemeTint />
+	<a class="skip-link" href="#main">skip to content</a>
 	<Header />
 	<Navbar />
 
 	<div class="layout-container">
-		<Sidebar>
+		<Sidebar label="settings, music & links">
 			<SidebarSection title="Settings">
 				<Settings />
 			</SidebarSection>
@@ -131,11 +139,11 @@ const posts = (await getSortedBlogPosts()).slice(0, 3);
 			</SidebarSection>
 		</Sidebar>
 
-		<main>
+		<main id="main" tabindex="-1">
 			<slot />
 		</main>
 
-		<Sidebar>
+		<Sidebar label="status, friends & the seal">
 			<SidebarSection title="Status">
 				<StatusCafe />
 			</SidebarSection>
@@ -203,6 +211,29 @@ const posts = (await getSortedBlogPosts()).slice(0, 3);
 		align-items: flex-start;
 		max-width: 900px;
 		margin-inline: auto;
+	}
+
+	.skip-link {
+		position: absolute;
+		z-index: 9999;
+		top: 8px;
+		left: 8px;
+		translate: 0 -200%;
+
+		padding: 4px 10px;
+		border: 1px solid var(--nav-link-color);
+
+		color: var(--nav-link-color);
+
+		background: var(--nav-bg);
+
+		&:focus {
+			translate: 0;
+		}
+	}
+
+	main:focus {
+		outline: none;
 	}
 
 	main {

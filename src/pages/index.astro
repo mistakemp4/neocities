@@ -1,7 +1,7 @@
 ---
 import Article from '$/components/Article.astro';
 import MainLayout from '$/layouts/MainLayout.astro';
-import { formatDate, getSortedBlogPosts } from '$/lib/blog';
+import { excerpt, formatDate, getSortedBlogPosts } from '$/lib/blog';
 
 const [latest] = await getSortedBlogPosts();
 ---
@@ -46,7 +46,7 @@ const [latest] = await getSortedBlogPosts();
 				<time datetime={latest.data.date.toISOString()}>
 					{formatDate(latest.data.date)}
 				</time>
-				<p>{(latest.body?.substring(0, 200) ?? '') + '...'}</p>
+				<p>{excerpt(latest.body, 200)}</p>
 				<a href={`/blog/post/${latest.id}/`}>Read more...</a>
 			</Article>
 		)

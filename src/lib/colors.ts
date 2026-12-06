@@ -5,5 +5,5 @@ export const colors = {
 	tan: 'var(--nav-link-color)',
 	blue: 'var(--blue-grey)',
 	grey: 'var(--article-heading-color)',
-	pale: '#d8d2c4',
+	pale: 'var(--pale, #d8d2c4)',
 };

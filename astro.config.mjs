@@ -11,6 +11,9 @@ export default defineConfig({
 		'/profile/': '/library/',
 		// the game log grew an anime list and got renamed
 		'/library/games/': '/library/media/',
+		// the blog's pages start at /blog/1/
+		'/blog/': '/blog/1/',
+		'/blog/post/': '/blog/archive/',
 	},
 	security: {
 		allowedDomains: [
@@ -76,7 +79,8 @@ export default defineConfig({
 				cssVariable: '--font-persona4',
 				variants: [
 					{
-						src: ['./src/assets/fonts/FOT-SkipStd-B.otf'],
+						// latin subset of FOT-SkipStd-B.otf (6 MB -> 98 KB)
+						src: ['./src/assets/fonts/FOT-SkipStd-B-latin.woff2'],
 					},
 				],
 				fallbacks: ['Courier New', 'monospace'],

@@ -21,6 +21,18 @@ const tooltipStore = `
 		tooltip.style.setProperty('translate', \`\${Math.max(left, 4)}px \${top}px\`);
 	},
 
+	// keyboard focus or a tap: sit just above the element
+	place(el) {
+		requestAnimationFrame(() => {
+			const tooltip = document.getElementById('tooltip');
+			if (!tooltip) return;
+			const r = el.getBoundingClientRect();
+			const left = Math.min(r.left, innerWidth - tooltip.offsetWidth - 4);
+			const top = Math.max(r.top - tooltip.offsetHeight - 6, 4);
+			tooltip.style.setProperty('translate', \`\${Math.max(left, 4)}px \${top}px\`);
+		});
+	},
+
 	hide() {
 		this.show = false;
 	},

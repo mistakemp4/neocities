@@ -1,4 +1,7 @@
-<header></header>
+<header>
+	<!-- the banner is only an image, so the site name is here for screen readers -->
+	<h1 class="site-name">mistakemp4</h1>
+</header>
 
 <style>
 	header {
@@ -8,5 +11,18 @@
 		background-color: var(--header-bg);
 		background-image: url('/src/assets/site/header.webp');
 		background-size: cover;
+	}
+
+	.site-name {
+		position: absolute;
+
+		overflow: hidden;
+
+		width: 1px;
+		height: 1px;
+
+		white-space: nowrap;
+
+		clip-path: inset(50%);
 	}
 </style>

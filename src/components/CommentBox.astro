@@ -1,6 +1,6 @@
 <div class="CommentBox">
 	<div id="HCB_comment_box">
-		<a href="http://www.htmlcommentbox.com">HTML Comment Box</a> is loading comments...
+		<a href="https://www.htmlcommentbox.com">HTML Comment Box</a> is loading comments...
 	</div>
 	<script is:inline data-astro-rerun type="text/javascript" id="hcb">
 		if (!window.hcb_user) {
@@ -26,6 +26,11 @@
 </div>
 
 <style is:global>
+	/* the comment box's own grey is too faint on the button; same text as the settings bar */
+	.CommentBox #HCB_comment_box #hcb_submit {
+		color: var(--bar-text, var(--article-text-color)) !important;
+	}
+
 	.CommentBox {
 		--ff: var(--font-pixel);
 
@@ -97,11 +102,8 @@
 		.home-desc {
 			flex-basis: 100%;
 			order: 5;
-
 			font-size: 0.85em;
 			text-align: end;
-
-			opacity: 0.6;
 
 			.home-desc {
 				font-size: inherit;

@@ -41,7 +41,8 @@ const { class: className, ...rest } = Astro.props;
 
 		b {
 			font-weight: normal;
-			color: var(--c);
+			/* nudged toward the text colour, so it reads on dark & light themes */
+			color: color-mix(in oklab, var(--c) 80%, var(--article-text-color));
 		}
 
 		span {
@@ -52,11 +53,16 @@ const { class: className, ...rest } = Astro.props;
 
 		&:hover,
 		&.on {
-			color: var(--bg);
-			background-color: var(--c);
+			color: var(--article-bg);
+			/* nudged like the score, so the text on it can be read */
+			background-color: color-mix(
+				in oklab,
+				var(--c) 80%,
+				var(--article-text-color)
+			);
 
 			b {
-				color: var(--bg);
+				color: var(--article-bg);
 			}
 		}
 	}

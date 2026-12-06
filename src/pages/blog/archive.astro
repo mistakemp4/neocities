@@ -8,7 +8,7 @@ const posts = await getSortedBlogPosts();
 const years = Map.groupBy(posts, post => post.data.date.getFullYear());
 ---
 
-<MainLayout>
+<MainLayout title="blog archive">
 	<p><BackLink href="/blog/1/">back to the blog</BackLink></p>
 	<Section title="Blog archive">
 		<p>every post, newest first. <a href="/rss.xml">rss feed</a></p>

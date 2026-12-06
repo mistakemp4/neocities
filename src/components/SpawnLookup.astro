@@ -32,8 +32,13 @@ const data = String.raw`{
 		}
 	},
 
+	// accents, spaces & punctuation don't matter: "mr mime" finds Mr. Mime
 	clean(text) {
-		return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+		return text
+			.normalize('NFD')
+			.replace(/\p{M}/gu, '')
+			.replace(/[^\p{L}\p{N}]/gu, '')
+			.toLowerCase();
 	},
 
 	// runs on every keystroke, the real search waits until typing pauses
@@ -50,7 +55,7 @@ const data = String.raw`{
 	},
 
 	find() {
-		const q = this.clean(this.query).replace(/^#/, '');
+		const q = this.clean(this.query);
 		if (!q) return [];
 		if (/^\d+$/.test(q)) return this.db.pokemon.filter(p => p.dex === Number(q));
 		return this.db.pokemon
@@ -68,6 +73,11 @@ const data = String.raw`{
 		this.result = picked ? this.stats(picked) : null;
 		this.spriteOk = true;
 		this.thinking = false;
+		// keep ?q= in the address bar, so the page can be shared as is
+		const url = new URL(location.href);
+		if (this.query.trim()) url.searchParams.set('q', this.query.trim());
+		else url.searchParams.delete('q');
+		history.replaceState(history.state, '', url);
 	},
 
 	stats(p) {
@@ -165,6 +175,13 @@ const data = String.raw`{
 		<span>searching the tall grass<span class="dots"></span></span>
 	</div>
 
+	<p
+		class="sr-only"
+		aria-live="polite"
+		x-text="thinking || !query.trim() ? '' : result ? result.name + ', 1 in ' + result.normal.oneIn : 'no catchable pokémon matches that'"
+	>
+	</p>
+
 	<p x-show="failed" x-cloak>couldn't load the spawn data, try refreshing</p>
 	<p x-show="!thinking && !failed && query.trim() && !result" x-cloak>
 		no catchable pokémon matches that
@@ -255,6 +272,19 @@ const data = String.raw`{
 </div>
 
 <style>
+	.sr-only {
+		position: absolute;
+
+		overflow: hidden;
+
+		width: 1px;
+		height: 1px;
+
+		white-space: nowrap;
+
+		clip-path: inset(50%);
+	}
+
 	[x-cloak] {
 		display: none;
 	}

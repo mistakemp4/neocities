@@ -7,16 +7,16 @@ import BackToTop from '$/components/BackToTop.astro';
 import Base from '$/layouts/Base.astro';
 ---
 
-<Base>
+<Base title="souyo shrine">
 	<Fragment slot="head">
 		<Font cssVariable="--font-persona4" />
 	</Fragment>
 
-	<div class="back-row">
+	<nav class="back-row" aria-label="back">
 		<a class="box back" href="/shrines/">&lt;&lt; back to shrines</a>
-	</div>
+	</nav>
 
-	<div class="container">
+	<main class="container">
 		<div class="column">
 			<div class="box tilted">
 				<h1>Aibous</h1>
@@ -40,7 +40,14 @@ import Base from '$/layouts/Base.astro';
 				<div id="musicplayer">
 					<div id="song-title">Loading...</div>
 
-					<input type="range" id="seekbar" min="0" max="100" value="0" />
+					<input
+						type="range"
+						id="seekbar"
+						min="0"
+						max="100"
+						value="0"
+						aria-label="seek"
+					/>
 
 					<label id="volume">
 						VOL
@@ -48,21 +55,23 @@ import Base from '$/layouts/Base.astro';
 					</label>
 
 					<div style="display:flex; gap:10px; justify-content:center;">
-						<button id="pause-btn">Pause ❚❚</button>
-						<button id="next-btn">Next ▶</button>
+						<button id="pause-btn" type="button">Play ▶</button>
+						<button id="next-btn" type="button">Next ▶</button>
 					</div>
 
-					<audio id="player" autoplay></audio>
+					<audio id="player"></audio>
 				</div>
 			</div>
 		</div>
 
 		<div class="column">
-			<div class="box" style=" color:yellow;background:black;">
-				<marquee
-					>WELCOME TO THE TV WORLD // THE TRUTH IS THEY ARE IN LOVE // CUT
-					CONTENT IS REAL</marquee
-				>
+			<div class="box ticker" style=" color:yellow;background:black;">
+				<p>
+					<span
+						>WELCOME TO THE TV WORLD // THE TRUTH IS THEY ARE IN LOVE // CUT
+						CONTENT IS REAL</span
+					>
+				</p>
 			</div>
 
 			<div class="box tilted-right">
@@ -93,7 +102,7 @@ import Base from '$/layouts/Base.astro';
 					two halves of the same whole. They are partners.
 				</p>
 			</div>
-			<div class="box2 tilted">
+			<div class="box2 tilted" tabindex="0" aria-label="my analysis">
 				<h1>My Analysis</h1>
 				<p>
 					A semi-feral meta analysis by someone who has stared directly into the
@@ -249,11 +258,16 @@ import Base from '$/layouts/Base.astro';
 		<div class="column">
 			<div class="box tilted">
 				<h1>THE LOST AUDIO</h1>
-				<video
-					src="https://mistakemp4.github.io/shrine-media/souyo/bp53g2.mkv"
-					controls
-					class="video"
-				>
+				<video id="lost-audio" controls preload="metadata" class="video">
+					<!-- mp4 plays everywhere; the mkv is the original -->
+					<source
+						src="https://mistakemp4.github.io/shrine-media/souyo/bp53g2.mp4"
+						type="video/mp4"
+					/>
+					<source
+						src="https://mistakemp4.github.io/shrine-media/souyo/bp53g2.mkv"
+						type="video/x-matroska"
+					/>
 				</video>
 
 				<p style=" margin-top:10px;font-size:0.8rem;">
@@ -279,7 +293,7 @@ import Base from '$/layouts/Base.astro';
 				</ul>
 			</div>
 		</div>
-	</div>
+	</main>
 	<BackToTop />
 </Base>
 
@@ -343,11 +357,35 @@ import Base from '$/layouts/Base.astro';
 		}
 	});
 
-	function loadSong(i: number) {
+	function loadSong(i: number, play = true) {
 		player.src = songs[i].path;
 		title.textContent = songs[i].name;
-		player.play().catch(() => {}); // prevents autoplay errors
+		if (play) player.play().catch(() => {});
 	}
+
+	// the button always shows what pressing it will do
+	const showState = () => {
+		pauseBtn.textContent = player.paused ? 'Play ▶' : 'Pause ❚❚';
+	};
+	player.addEventListener('play', showState);
+	player.addEventListener('pause', showState);
+
+	// the lost audio video pauses the playlist, and gives it back after
+	const video = document.getElementById('lost-audio') as HTMLVideoElement;
+	let resume = false;
+	video.addEventListener('play', () => {
+		resume = !player.paused;
+		player.pause();
+	});
+	const giveBack = () => {
+		if (resume) player.play().catch(() => {});
+		resume = false;
+	};
+	video.addEventListener('pause', giveBack);
+	video.addEventListener('ended', giveBack);
+	player.addEventListener('play', () => {
+		if (!video.paused) video.pause();
+	});
 
 	player.addEventListener('timeupdate', () => {
 		if (!isNaN(player.duration)) {
@@ -372,17 +410,12 @@ import Base from '$/layouts/Base.astro';
 	});
 
 	pauseBtn.addEventListener('click', () => {
-		if (player.paused) {
-			player.play();
-			pauseBtn.textContent = 'Pause ❚❚';
-		} else {
-			player.pause();
-			pauseBtn.textContent = 'Play ▶';
-		}
+		if (player.paused) player.play().catch(() => {});
+		else player.pause();
 	});
 
-	// Load first song on page start
-	loadSong(index);
+	// first song ready, music starts when the visitor presses play
+	loadSong(index, false);
 </script>
 
 <style>
@@ -473,6 +506,25 @@ import Base from '$/layouts/Base.astro';
 		box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.8);
 	}
 
+	/* the old marquee: scrolls, stops on hover, stays put for reduced motion */
+	.ticker p {
+		/* its long line mustn't widen the column */
+		contain: inline-size;
+		overflow: hidden;
+		margin: 0;
+		white-space: nowrap;
+	}
+
+	.ticker span {
+		display: inline-block;
+		padding-left: 100%;
+		animation: ticker 18s linear infinite;
+	}
+
+	.ticker:hover span {
+		animation-play-state: paused;
+	}
+
 	.box2 {
 		overflow: auto;
 
@@ -483,6 +535,11 @@ import Base from '$/layouts/Base.astro';
 
 		background: white;
 		box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.8);
+
+		/* phones: the whole essay, no box to scroll inside */
+		@media (width <= 600px) {
+			max-height: none;
+		}
 	}
 
 	.tilted {
@@ -655,6 +712,17 @@ import Base from '$/layouts/Base.astro';
 		background: #d4c200;
 	}
 
+	@media (prefers-reduced-motion: reduce) {
+		.ticker p {
+			white-space: normal;
+		}
+
+		.ticker span {
+			padding-left: 0;
+			animation: none;
+		}
+	}
+
 	@media (width <= 800px) {
 		body {
 			padding: 12px;
@@ -671,6 +739,19 @@ import Base from '$/layouts/Base.astro';
 		}
 		.tilted-right {
 			transform: rotate(1deg);
+		}
+	}
+
+	/* tilting the full height essay pushes it off the side */
+	@media (width <= 600px) {
+		.box2.tilted {
+			transform: none;
+		}
+	}
+
+	@keyframes ticker {
+		to {
+			translate: -100% 0;
 		}
 	}
 </style>

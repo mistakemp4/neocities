@@ -59,7 +59,7 @@ const {
 		x-data={legendState(sections[0].id)}
 		@scroll.window="track()"
 	>
-		<Sidebar>
+		<Sidebar label="contents">
 			<SidebarSection title="Contents">
 				<SidebarLinks>
 					{
@@ -90,6 +90,11 @@ const {
 </Base>
 
 <style is:global>
+	/* vesper's comment grey is too faint on the dark card (2.6:1) */
+	.astro-code span[style*='#8B8B8B94' i] {
+		color: #9a9a9a !important;
+	}
+
 	body.writeup {
 		font-family: var(--font-pixel);
 		font-size: 17px;

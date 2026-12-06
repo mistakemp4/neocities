@@ -12,7 +12,7 @@ const quotes = (await getCollection('akechi')).map(entry => entry.data.quote);
 const quotesString = JSON.stringify(quotes);
 ---
 
-<Base>
+<Base title="akechi shrine">
 	<Fragment slot="head">
 		<Font cssVariable="--font-p5-body" />
 		<Font cssVariable="--font-p5-header" />
@@ -79,7 +79,7 @@ const quotesString = JSON.stringify(quotes);
 			<section class="note-card quote-card pinned" data-quotes={quotesString}>
 				<p class="label">intercepted line</p>
 
-				<p class="quote-text" data-quote-text></p>
+				<p class="quote-text" data-quote-text aria-live="polite"></p>
 
 				<button class="stamp-button" type="button" data-new-quote>
 					new note
@@ -157,7 +157,11 @@ const quotesString = JSON.stringify(quotes);
 				return;
 			}
 
-			const randomIndex = Math.floor(Math.random() * quotes.length);
+			// never the same note twice in a row
+			let randomIndex = Math.floor(Math.random() * quotes.length);
+			if (quotes.length > 1 && quotes[randomIndex] === quoteText.textContent) {
+				randomIndex = (randomIndex + 1) % quotes.length;
+			}
 			quoteText.textContent = quotes[randomIndex];
 		};
 

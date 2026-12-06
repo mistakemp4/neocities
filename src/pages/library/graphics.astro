@@ -12,9 +12,14 @@ import tarotIcon from '$/assets/site/rooms/tarot.svg';
 import babyharpsealstamp from '$/assets/stamps/stampbabyharpseal.png';
 import babysealstamp from '$/assets/stamps/stampbabyseal.gif';
 import babysealstamp2 from '$/assets/stamps/stampbabyseal2.gif';
-import nikostamp from '$/assets/stamps/stampniko.gif';
+import nikostamp from '$/assets/stamps/stampniko.webp';
+import va11stamp1 from '$/assets/stamps/va11-1.gif';
+import va11stamp2 from '$/assets/stamps/va11-2.gif';
+import va11stamp3 from '$/assets/stamps/va11-3.gif';
+import va11stamp4 from '$/assets/stamps/va11-4.gif';
 import BackLink from '$/components/BackLink.astro';
 import Section from '$/components/Section.astro';
+import SiteButton from '$/components/SiteButton.astro';
 import MainLayout from '$/layouts/MainLayout.astro';
 
 interface Graphic {
@@ -103,8 +108,8 @@ const tarotBack: Graphic = {
 // stamps & badges first, everything else after
 const rows: Graphic[][] = [
 	[
-		asset(akechiblink, 'Akechi Blinker'),
-		asset(tsukasablink, 'Tsukasa Blinker'),
+		asset(akechiblink, 'Goro Akechi blinkie'),
+		asset(tsukasablink, 'Tenma Tsukasa! blinkie'),
 		{
 			src: '/button.gif',
 			alt: 'MISTAKEMP4 site button',
@@ -120,34 +125,10 @@ const rows: Graphic[][] = [
 		asset(babyharpsealstamp, 'Baby Harp Seal Stamp'),
 	],
 	[
-		{
-			src: 'https://media1.tenor.com/m/H39-m7ma3q4AAAAC/va-11-hall-a.gif',
-			alt: 'VA-11 Hall-A Stamp',
-			w: 109,
-			h: 66,
-			pixel: true,
-		},
-		{
-			src: 'https://media1.tenor.com/m/P6vTkRP-_KEAAAAC/va-11-hall-a.gif',
-			alt: 'VA-11 Hall-A Stamp',
-			w: 109,
-			h: 66,
-			pixel: true,
-		},
-		{
-			src: 'https://media1.tenor.com/m/DyvI7tVc4x8AAAAd/va-11-hall-a.gif',
-			alt: 'VA-11 Hall-A Stamp',
-			w: 109,
-			h: 66,
-			pixel: true,
-		},
-		{
-			src: 'https://media1.tenor.com/m/Fe7mlaRCrgQAAAAC/va-11-hall-a.gif',
-			alt: 'VA-11 Hall-A Stamp',
-			w: 99,
-			h: 56,
-			pixel: true,
-		},
+		asset(va11stamp1, 'VA-11 Hall-A Stamp'),
+		asset(va11stamp2, 'VA-11 Hall-A Stamp'),
+		asset(va11stamp3, 'VA-11 Hall-A Stamp'),
+		asset(va11stamp4, 'VA-11 Hall-A Stamp'),
 	],
 	[
 		asset(favsIcon, 'pixel heart'),
@@ -175,7 +156,7 @@ const rows: Graphic[][] = [
 ];
 ---
 
-<MainLayout>
+<MainLayout title="site graphics">
 	<p><BackLink href="/library/">back to the library</BackLink></p>
 	<Section title="Site Graphics">
 		<p>
@@ -226,6 +207,7 @@ const rows: Graphic[][] = [
 			}
 		</div>
 	</Section>
+	<SiteButton title="Link to me" />
 </MainLayout>
 
 <style>
@@ -279,7 +261,8 @@ const rows: Graphic[][] = [
 	}
 
 	.secret:focus-visible {
-		outline: none;
+		outline: 1px dotted var(--nav-link-color);
+		outline-offset: 4px;
 	}
 
 	.glitter {

@@ -4,7 +4,7 @@
 	"version": "0.0.1",
 	"scripts": {
 		"dev": "astro dev",
-		"build": "astro build",
+		"build": "astro build && cp dist/404.html dist/not_found.html",
 		"preview": "astro preview",
 		"astro": "astro",
 		"lint": "prettier --write . && eslint --fix src && stylelint --fix \"src/**/*.astro\""

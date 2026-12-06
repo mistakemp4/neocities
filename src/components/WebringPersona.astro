@@ -4,6 +4,41 @@
 </div>
 
 <script>
+	// the persona ring's hub moved, its widget still links the old page
+	const OLD_HUB = 'https://flonkie.nekoweb.org/studyroom/persona';
+	const HUB = 'https://flonkie.nekoweb.org/bookshelf/persona';
+
+	// the webrings' images come without alt text; name them after their links
+	function tidyRing(ring: Element) {
+		for (const link of ring.querySelectorAll<HTMLAnchorElement>(
+			`a[href="${OLD_HUB}"]`,
+		)) {
+			link.href = HUB;
+		}
+		for (const img of ring.querySelectorAll('img:not([alt])')) {
+			const link = img.closest('a');
+			const host = link ? new URL(link.href, location.href).hostname : '';
+			img.setAttribute(
+				'alt',
+				link?.title || link?.textContent?.trim() || `webring: ${host}`,
+			);
+		}
+	}
+
+	const watched = new WeakSet<Element>();
+	document.addEventListener('astro:page-load', () => {
+		for (const ring of document.querySelectorAll('.ring')) {
+			tidyRing(ring);
+			// rings persist across pages, watch each one once
+			if (watched.has(ring)) continue;
+			watched.add(ring);
+			new MutationObserver(() => tidyRing(ring)).observe(ring, {
+				childList: true,
+				subtree: true,
+			});
+		}
+	});
+
 	// ring script puts its styles in <head>, which ClientRouter swaps out; carry them over
 	document.addEventListener('astro:before-swap', e => {
 		for (const style of document.head.querySelectorAll('style')) {

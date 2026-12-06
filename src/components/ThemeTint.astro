@@ -113,6 +113,24 @@
 				k2="0.15"
 				k3="0.85"></feComposite>
 		</filter>
+		<filter id="tint-snowy" color-interpolation-filters="sRGB">
+			<feColorMatrix
+				in="SourceGraphic"
+				type="matrix"
+				values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"
+			></feColorMatrix>
+			<feComponentTransfer result="map">
+				<feFuncR type="table" tableValues="0.055 0.373 0.894"></feFuncR>
+				<feFuncG type="table" tableValues="0.090 0.561 0.925"></feFuncG>
+				<feFuncB type="table" tableValues="0.078 0.525 0.902"></feFuncB>
+			</feComponentTransfer>
+			<feComposite
+				in="SourceGraphic"
+				in2="map"
+				operator="arithmetic"
+				k2="0.15"
+				k3="0.85"></feComposite>
+		</filter>
 	</defs>
 </svg>
 
@@ -147,5 +165,9 @@
 
 	html[data-theme='foggy'] body.main-layout header {
 		filter: url('#tint-foggy');
+	}
+
+	html[data-theme='snowy'] body.main-layout header {
+		filter: url('#tint-snowy');
 	}
 </style>

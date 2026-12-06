@@ -13,7 +13,7 @@ interface Badge {
 	h: number;
 }
 
-const otaku = 'http://www.theotaku.com/guru_results';
+const otaku = 'https://www.theotaku.com/guru_results';
 const garden = 'https://file.garden/amcw3JUqZzagxqhs/quizzes';
 
 // every row fills the box and its badges share one height, so pair badges
@@ -37,7 +37,7 @@ const rows: Badge[][] = [
 	],
 	[
 		{
-			href: 'https://swiftyshq.neocities.org/fun/quiz/eon',
+			href: 'https://swiftyshq.neocities.org/fun/quiz/eon/',
 			src: 'https://swiftyshq.neocities.org/img/quiz/eon/vee4.png',
 			alt: 'umbreon',
 			title: 'timid and introverted, you tend to keep to yourself',
@@ -45,8 +45,8 @@ const rows: Badge[][] = [
 			h: 100,
 		},
 		{
-			href: 'http://www.nerdtests.com/ft_loser.php?im',
-			src: 'http://www.nerdtests.com/images/ft/lsr.php?val=3760',
+			href: 'https://www.nerdtests.com/ft_loser.php?im',
+			src: 'https://www.nerdtests.com/images/ft/lsr.php?val=3760',
 			alt: 'I am 99% loser. What about you? Click here to find out!',
 			w: 100,
 			h: 120,
@@ -135,7 +135,7 @@ const rows: Badge[][] = [
 ];
 ---
 
-<MainLayout>
+<MainLayout title="web quizzes">
 	<p><BackLink href="/library/">back to the library</BackLink></p>
 	<Section title="My Quizzes">
 		{

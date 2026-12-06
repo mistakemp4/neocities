@@ -64,20 +64,24 @@ let number = 0;
 			<div class="lines"></div>
 		</div>
 		<div class="knobs">
-			<button type="button" aria-label="next channel" x-on:click="tune(ch + 1)"
-				>ch +</button
+			<button
+				type="button"
+				aria-label="ch + next channel"
+				x-on:click="tune(ch + 1)">ch +</button
 			>
 			<button
 				type="button"
-				aria-label="previous channel"
+				aria-label="ch - previous channel"
 				x-on:click="tune(ch - 1)">ch -</button
 			>
-			<button type="button" aria-label="random channel" x-on:click="surf()"
+			<button type="button" aria-label="surf random channel" x-on:click="surf()"
 				>surf</button
 			>
 			<i></i>
 		</div>
 	</div>
+
+	<p class="tv-tip">tip: ↑ ↓ flip channels while a tv button is focused</p>
 
 	<h3>tv guide <small x-text="'now on: ' + list[ch].category"></small></h3>
 	<div class="networks">
@@ -88,6 +92,7 @@ let number = 0;
 					x-on:click={`open = open === ${JSON.stringify(network.name)} ? null : ${JSON.stringify(network.name)}`}
 					x-bind:class={`{ on: open === ${JSON.stringify(network.name)}, here: list[ch].category === ${JSON.stringify(network.name)} }`}
 					x-bind:aria-expanded={`open === ${JSON.stringify(network.name)}`}
+					x-bind:aria-current={`list[ch].category === ${JSON.stringify(network.name)} ? 'true' : null`}
 				>
 					{network.name} <small>{network.games.length}</small>
 				</button>
@@ -106,6 +111,7 @@ let number = 0;
 								style={`--c: ${game.color}`}
 								x-on:click={`tune(${at})`}
 								x-bind:class={`{ on: ch === ${at} }`}
+								x-bind:aria-current={`ch === ${at} ? 'true' : null`}
 							>
 								<b>{String(at + 1).padStart(3, '0')}</b>
 								<span>{game.name}</span>
@@ -121,6 +127,12 @@ let number = 0;
 <style>
 	[x-cloak] {
 		display: none;
+	}
+
+	.tv-tip {
+		margin: 4px 0 0;
+		font-size: 14px;
+		color: var(--sidebar-text-color);
 	}
 
 	button {
@@ -295,9 +307,12 @@ let number = 0;
 		gap: 5px;
 
 		button {
+			min-height: 24px;
 			padding: 1px 8px;
 			border: 1px solid var(--darker-border-color);
+
 			color: var(--article-text-color);
+
 			background-color: var(--bg);
 
 			small {
@@ -306,7 +321,13 @@ let number = 0;
 
 			&.here {
 				border-color: var(--accent-red);
-				color: var(--accent-red);
+				/* a touch lighter so the text passes contrast */
+				/* toward the text colour: lighter on dark themes, darker on fog */
+				color: color-mix(
+					in oklab,
+					var(--accent-red) 85%,
+					var(--article-text-color)
+				);
 			}
 
 			&:hover,

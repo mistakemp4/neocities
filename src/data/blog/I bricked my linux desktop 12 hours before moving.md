@@ -3,8 +3,6 @@ title: " I bricked my linux desktop 12 hours before moving"
 date: January 25, 2026
 ---
 
-# I bricked my linux desktop 12 hours before moving
-
 I had everything packed. Boxes stacked. Desk cleared. Final semester of college ahead of me~
 
 All I wanted to do was sit down, play some games for a bit, and mentally decompress before moving. Instead, I accidentally bricked my Linux desktop.
@@ -15,11 +13,11 @@ Reboot. Linux Mint logo flashed for a second. Then my monitor went no signal. Th
 
 Eventually, after repeated boots, the system began dropping into initramfs. This all happened ~12 hours before moving back to college, so time and patience were... limited...
 
-## Initramfs claims root filesystem doesn’t exist ![Terminal struggles 1](https://files.catbox.moe/jduec4.webp)
+## Initramfs claims root filesystem doesn’t exist
 
 Ok so, it could be a root device name mismatch, kernel arguments incorrect, or system moved to NVMe naming (nvme0n1p2).
 
-![Terminal struggles 2](https://files.catbox.moe/hffhph.png)
+![Terminal struggles 2]($/assets/blog/bricked-terminal-2.png)
 
 The first thing I checked was whether the system could even see my NVMe drive.
 
@@ -29,7 +27,7 @@ Here I learned that my NVMe driver loads (at least manually) and my disk absolut
 
 ## This should have worked? I think?
 
-![Terminal struggles 3](https://files.catbox.moe/82scq1.png)
+![Terminal struggles 3]($/assets/blog/bricked-terminal-3.png)
 
 Manually mounting the root partition somehow both failed and worked.
 
@@ -45,7 +43,7 @@ The reboot dropped me straight back into initramfs.
 
 ## Idek what I was doing here this was my giving up point
 
-![Terminal struggles 3](https://files.catbox.moe/sm16y3.png)
+![Terminal struggles 4]($/assets/blog/bricked-terminal-4.png)
 
 ## So… what went wrong?
 

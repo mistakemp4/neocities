@@ -1,7 +1,7 @@
-// page-wide weather on one fixed canvas: drifting fog clouds or a star
-// shower. it sits over everything but lets clicks through
+// page-wide weather on one fixed canvas: drifting fog clouds, a star
+// shower or snow. it sits behind the boxes, so it never covers text
 
-export type Weather = 'fog' | 'stars' | null;
+export type Weather = 'fog' | 'stars' | 'snow' | null;
 
 interface Star {
 	x: number;
@@ -21,6 +21,16 @@ interface Meteor {
 	life: number;
 }
 
+interface Flake {
+	x: number;
+	y: number;
+	size: number;
+	speed: number;
+	sway: number;
+	phase: number;
+	alpha: number;
+}
+
 interface Cloud {
 	img: HTMLCanvasElement;
 	x: number;
@@ -36,6 +46,7 @@ let pixel = 2;
 let stars: Star[] = [];
 let meteors: Meteor[] = [];
 let clouds: Cloud[] = [];
+let flakes: Flake[] = [];
 let frameId = 0;
 let last = 0;
 let nextMeteor = 0;
@@ -93,6 +104,16 @@ function setup() {
 			colour: Math.random() < 0.3 ? '170,220,255' : '235,240,255',
 		}));
 		meteors = [];
+	} else if (mode === 'snow') {
+		flakes = Array.from({ length: Math.round((width * height) / 700) }, () => ({
+			x: Math.random() * width,
+			y: Math.random() * height,
+			size: Math.random() < 0.3 ? 2 : 1,
+			speed: 10 + Math.random() * 18,
+			sway: 4 + Math.random() * 8,
+			phase: Math.random() * Math.PI * 2,
+			alpha: 0.55 + Math.random() * 0.4,
+		}));
 	} else {
 		const count = Math.max(6, Math.round((width * height) / 9000));
 		clouds = Array.from({ length: count }, () => {
@@ -157,6 +178,25 @@ function drawStars(c: CanvasRenderingContext2D, t: number, dt: number) {
 	}
 }
 
+function drawSnow(c: CanvasRenderingContext2D, t: number, dt: number) {
+	if (!canvas) return;
+	const still = reduced();
+	for (const flake of flakes) {
+		if (!still) {
+			// bigger flakes are closer, so they fall a bit faster
+			flake.y += flake.speed * flake.size * 0.8 * dt;
+			if (flake.y > canvas.height) {
+				flake.y = -2;
+				flake.x = Math.random() * canvas.width;
+			}
+		}
+		const x =
+			still ? flake.x : flake.x + Math.sin(t * 0.8 + flake.phase) * flake.sway;
+		c.fillStyle = `rgba(240,246,255,${flake.alpha.toFixed(2)})`;
+		c.fillRect(Math.round(x), Math.round(flake.y), flake.size, flake.size);
+	}
+}
+
 function drawFog(c: CanvasRenderingContext2D, dt: number) {
 	if (!canvas) return;
 	const still = reduced();
@@ -178,6 +218,7 @@ function frame(now: number) {
 	if (ctx && canvas) {
 		ctx.clearRect(0, 0, canvas.width, canvas.height);
 		if (mode === 'stars') drawStars(ctx, now / 1000, dt);
+		else if (mode === 'snow') drawSnow(ctx, now / 1000, dt);
 		else drawFog(ctx, dt);
 	}
 	frameId = requestAnimationFrame(frame);
@@ -203,7 +244,8 @@ export function startSky(next: Weather) {
 			width: '100%',
 			height: '100%',
 			pointerEvents: 'none',
-			zIndex: '9000',
+			// behind the boxes, over the page background
+			zIndex: '-1',
 			imageRendering: 'pixelated',
 		});
 		ctx = canvas.getContext('2d');

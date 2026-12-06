@@ -105,6 +105,9 @@ class Seal {
 	ctx: CanvasRenderingContext2D;
 	shadowCtx: CanvasRenderingContext2D;
 	roamer: HTMLCanvasElement;
+	stopped = false;
+	// replaced by a newer seal
+	dead = false;
 	roamCtx: CanvasRenderingContext2D;
 	petButton: HTMLButtonElement | null;
 	note: HTMLElement | null;
@@ -715,7 +718,14 @@ class Seal {
 		);
 		addEventListener('pointermove', event => {
 			this.mouse = [event.clientX, event.clientY];
+			// mouse: the roamer only catches clicks right on the seal
+			this.roamer.classList.toggle(
+				'over',
+				this.roaming && this.hits(event.clientX, event.clientY),
+			);
 		});
+		// settings.exe turned the seal back on
+		document.addEventListener('site-settings', () => this.resume());
 		this.homeButton?.addEventListener('click', () => this.goHome());
 		this.petButton?.addEventListener('click', () => {
 			if (this.roaming) this.goHome();
@@ -724,16 +734,24 @@ class Seal {
 		this.save();
 	}
 
-	loop = (now: number) => {
+	resume() {
+		if (!this.stopped || this.dead) return;
+		this.stopped = false;
+		this.last = performance.now();
 		this.frameId = requestAnimationFrame(this.loop);
+	}
+
+	loop = (now: number) => {
 		const off = document.documentElement.dataset.seal === 'off';
-		// gone: setting off, or a page without the island (shrines)
+		// gone: setting off, or a page without the island (shrines).
+		// stops until the next page load or the setting comes back on
 		if (!this.box.isConnected || off) {
 			this.release();
 			this.roamer.remove();
-			this.last = now;
+			this.stopped = true;
 			return;
 		}
+		this.frameId = requestAnimationFrame(this.loop);
 		// a page change swaps the body, so put the roamer back
 		if (this.roaming && !this.roamer.isConnected)
 			document.body.append(this.roamer);
@@ -783,11 +801,15 @@ async function loadSprites() {
 export async function setupSeal() {
 	const box = document.querySelector<HTMLElement>('[data-seal-box]');
 	// the box persists across pages, so it's only set up once
-	if (!box || box.dataset.ready) return;
+	if (!box) return;
+	if (box.dataset.ready) return seal?.resume();
 	box.dataset.ready = 'true';
 	loading ??= loadSprites();
 	const raw = await loading;
-	if (seal) cancelAnimationFrame(seal.frameId);
+	if (seal) {
+		cancelAnimationFrame(seal.frameId);
+		seal.dead = true;
+	}
 	seal = new Seal(box, raw);
 	seal.last = performance.now();
 	seal.frameId = requestAnimationFrame(seal.loop);

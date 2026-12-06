@@ -30,12 +30,12 @@ const posters = Object.fromEntries(
 );
 ---
 
-<Base title="instrumentality of his soul">
+<Base fullTitle="instrumentality of his soul">
 	<Fragment slot="head">
 		<Font cssVariable="--font-shippori" />
 	</Fragment>
 
-	<div class="page">
+	<main class="page">
 		<a class="back" href="/shrines/">&lt;&lt; back to shrines</a>
 
 		<header class="hero">
@@ -64,6 +64,7 @@ const posters = Object.fromEntries(
 									<video
 										src={evaClipUrl(clip.id)}
 										poster={posters[clip.id]}
+										aria-label={`episode 26 clip, ${clip.label}`}
 										controls
 										preload="none"
 										playsinline
@@ -94,7 +95,7 @@ const posters = Object.fromEntries(
 			<p>And to all the children...</p>
 			<p class="congrats">Congratulations!</p>
 		</footer>
-	</div>
+	</main>
 
 	<ShrineMusic src={evaSongUrl} label="fly me to the moon" startOn=".enter" />
 	<BackToTop />
@@ -104,11 +105,15 @@ const posters = Object.fromEntries(
 	const enter = document.querySelector<HTMLButtonElement>('.enter');
 	const root = document.documentElement;
 
-	if (enter) {
+	// once his name is clicked, the page stays open for the rest of the visit
+	if (enter && !sessionStorage.getItem('eva-entered')) {
 		root.classList.add('gated');
 		window.scrollTo(0, 0);
+	}
+	if (enter) {
 		enter.addEventListener('click', () => {
 			root.classList.remove('gated');
+			sessionStorage.setItem('eva-entered', 'true');
 			const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 			document
 				.querySelector('.why')

@@ -1,10 +1,15 @@
 ---
 interface Props {
+	// page name, shown as "name | mistakemp4"
 	title?: string;
+	// the whole tab title, for pages with their own (eva)
+	fullTitle?: string;
 	bodyClass?: string;
 }
 
-const { title = 'i love akechi!!', bodyClass } = Astro.props;
+const { title, fullTitle, bodyClass } = Astro.props;
+const tabTitle =
+	fullTitle ?? (title ? `${title} | mistakemp4` : 'i love akechi!!');
 ---
 
 <html lang="en">
@@ -15,7 +20,7 @@ const { title = 'i love akechi!!', bodyClass } = Astro.props;
 		<meta name="generator" content={Astro.generator} />
 		<!-- site is already dark; stops Dark Reader recolouring it -->
 		<meta name="darkreader-lock" />
-		<title>{title}</title>
+		<title>{tabTitle}</title>
 		<link
 			rel="alternate"
 			type="application/rss+xml"

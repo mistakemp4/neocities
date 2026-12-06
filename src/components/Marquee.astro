@@ -13,7 +13,8 @@ const { duration = '10s', reverse = false } = Astro.props;
 	<ul>
 		<Fragment set:html={html} />
 	</ul>
-	<ul aria-hidden>
+	<!-- the copy that fills the loop; hidden from screen readers & tab -->
+	<ul aria-hidden="true" inert>
 		<Fragment set:html={html} />
 	</ul>
 </div>
@@ -43,8 +44,25 @@ const { duration = '10s', reverse = false } = Astro.props;
 		animation: var(--duration) linear infinite var(--direction) forwards marquee;
 	}
 
-	div:hover > ul {
+	div:hover > ul,
+	div:focus-within > ul {
 		animation-play-state: paused;
+	}
+
+	/* reduced motion: a plain wrapping row, no copy */
+	@media (prefers-reduced-motion: reduce) {
+		div {
+			flex-wrap: wrap;
+		}
+
+		ul {
+			flex-wrap: wrap;
+			animation: none;
+		}
+
+		ul[inert] {
+			display: none;
+		}
 	}
 
 	@keyframes marquee {

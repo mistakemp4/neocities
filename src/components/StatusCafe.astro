@@ -1,11 +1,42 @@
+<!-- status.cafe, read from its json so nothing third-party writes into the page -->
 <div transition:persist id="statuscafe">
 	<div id="statuscafe-username"></div>
 	<div id="statuscafe-content"></div>
 </div>
-<script
-	is:inline
-	src="https://status.cafe/current-status.js?name=mistakemp4"
-	defer></script>
+
+<script>
+	async function loadStatus() {
+		const name = document.getElementById('statuscafe-username');
+		const content = document.getElementById('statuscafe-content');
+		// the box persists, so only fill it once
+		if (!name || !content || name.dataset.loaded) return;
+		name.dataset.loaded = 'true';
+		try {
+			const res = await fetch(
+				'https://status.cafe/users/mistakemp4/status.json',
+			);
+			const status = await res.json();
+			if (!status.content) {
+				content.textContent = 'No status yet.';
+				return;
+			}
+			const link = document.createElement('a');
+			link.href = 'https://status.cafe/users/mistakemp4';
+			link.textContent = status.author;
+			name.replaceChildren(link, ` ${status.face} ${status.timeAgo}`);
+			// status.cafe sends html entities, so decode them as text
+			const decode = new DOMParser().parseFromString(
+				status.content,
+				'text/html',
+			);
+			content.textContent = decode.body.textContent;
+		} catch {
+			content.textContent = "couldn't load the status";
+		}
+	}
+
+	document.addEventListener('astro:page-load', loadStatus);
+</script>
 
 <style>
 	#statuscafe {

@@ -7,7 +7,7 @@
 	x-show="show"
 	x-cloak
 	@scroll.window="show = window.scrollY > 300"
-	@click="window.scrollTo({ top: 0, behavior: 'smooth' })"
+	@click="window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); (document.querySelector('main') ?? document.body).focus({ preventScroll: true })"
 >
 	^ top
 </button>

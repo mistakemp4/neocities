@@ -3,7 +3,12 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 
 import Article from '$/components/Article.astro';
 import MainLayout from '$/layouts/MainLayout.astro';
-import { BLOG_PAGE_SIZE, formatDate, getSortedBlogPosts } from '$/lib/blog';
+import {
+	BLOG_PAGE_SIZE,
+	excerpt,
+	formatDate,
+	getSortedBlogPosts,
+} from '$/lib/blog';
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const posts = await getSortedBlogPosts();
@@ -15,12 +20,12 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { page } = Astro.props;
 ---
 
-<MainLayout>
+<MainLayout title={`blog page ${page.currentPage}`}>
 	{
 		page.data.map(({ data, body, ...post }) => (
 			<Article title={data.title}>
 				<time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
-				<p>{(body?.substring(0, 300) ?? '') + '...'}</p>
+				<p>{excerpt(body, 300)}</p>
 				<a href={`/blog/post/${post.id}/`}>Read more...</a>
 			</Article>
 		))

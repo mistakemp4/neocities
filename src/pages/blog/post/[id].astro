@@ -10,24 +10,46 @@ import { blogPageFor, formatDate, getSortedBlogPosts } from '$/lib/blog';
 
 export const getStaticPaths = (async () => {
 	const posts = await getSortedBlogPosts();
+	// sorted newest first
 	return posts.map((post, i) => ({
 		params: { id: post.id },
-		props: { post, backHref: `/blog/${blogPageFor(i)}/` },
+		props: {
+			post,
+			backHref: `/blog/${blogPageFor(i)}/`,
+			newer: posts[i - 1],
+			older: posts[i + 1],
+		},
 	}));
 }) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-const { post, backHref } = Astro.props;
+const { post, backHref, newer, older } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<MainLayout>
+<MainLayout title={post.data.title}>
 	<p><BackLink href={backHref}>back to the blog</BackLink></p>
 	<h1>{post.data.title}</h1>
 	<div class="content">
 		<Content />
 	</div>
+	<nav class="post-nav" aria-label="more posts">
+		{
+			older && (
+				<a href={`/blog/post/${older.id}/`} rel="prev">
+					&lt; older: {older.data.title}
+				</a>
+			)
+		}
+		{
+			newer && (
+				<a class="newer" href={`/blog/post/${newer.id}/`} rel="next">
+					newer: {newer.data.title} &gt;
+				</a>
+			)
+		}
+	</nav>
 	<p class="back-row">
 		<BackLink href={backHref}>back to the blog</BackLink>
 		<span class="posted">
@@ -40,6 +62,38 @@ const { Content } = await render(post);
 		<CommentBox />
 	</Section>
 </MainLayout>
+
+<script>
+	// each picture gets its alt text as a caption & a link to the full file
+	function captionImages() {
+		for (const img of document.querySelectorAll<HTMLImageElement>(
+			'.content img',
+		)) {
+			if (img.closest('figure')) continue;
+			const figure = document.createElement('figure');
+			const caption = document.createElement('figcaption');
+			// screen readers already get the alt text
+			const label = document.createElement('span');
+			label.textContent = img.alt;
+			label.setAttribute('aria-hidden', 'true');
+			const link = document.createElement('a');
+			link.href = img.currentSrc || img.src;
+			link.textContent = 'open full size';
+			if (img.alt)
+				link.setAttribute('aria-label', `open full size: ${img.alt}`);
+			caption.append(label, link);
+			// markdown puts a lone image in its own <p>
+			const parent = img.parentElement;
+			const alone =
+				parent?.tagName === 'P' && parent.textContent?.trim() === '';
+			const spot = alone && parent.children.length === 1 ? parent : img;
+			spot.replaceWith(figure);
+			figure.append(img, caption);
+		}
+	}
+
+	document.addEventListener('astro:page-load', captionImages);
+</script>
 
 <style>
 	.back-row {
@@ -66,9 +120,49 @@ const { Content } = await render(post);
 		place-items: center;
 	}
 
+	/* screenshots fill the column; tall pics like tarot cards stay small */
 	.content :global(img) {
-		max-width: 200px;
+		max-width: 100%;
+		height: auto;
 		max-height: 350px;
+		object-fit: contain;
+	}
+
+	.content :global(figure) {
+		display: grid;
+		justify-items: center;
+		margin: 12px 0;
+	}
+
+	.content :global(figcaption) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		justify-content: space-between;
+
+		width: 100%;
+		margin-top: 4px;
+
+		font-size: 14px;
+		color: var(--sidebar-text-color);
+	}
+
+	.post-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 16px;
+		justify-content: space-between;
+
+		margin-top: 24px;
+		padding: 8px;
+		border: 1px solid var(--darker-border-color);
+
+		background-color: var(--article-bg);
+
+		.newer {
+			margin-left: auto;
+			text-align: right;
+		}
 	}
 	/* markdown in primary+: yellow bold, blue italics, red quotes & bullets */
 	.content :global(strong) {

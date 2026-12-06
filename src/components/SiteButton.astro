@@ -1,7 +1,11 @@
 ---
-import { Image } from 'astro:assets';
-
 import Section from './Section.astro';
+
+interface Props {
+	title?: string;
+}
+
+const { title } = Astro.props;
 
 const code =
 	'<a href="https://mistakemp4.neocities.org" rel="noreferrer" target="_blank"><img src="https://mistakemp4.neocities.org/button.gif" alt="MISTAKEMP4" width="88" height="31"></a>';
@@ -9,9 +13,13 @@ const data = `{
 	code: '${code}',
 	buttonText: 'Copy',
 	timeout: null,
-	copyCode() {
-		navigator.clipboard.writeText(this.code);
-		this.buttonText = 'Copied!';
+	async copyCode() {
+		try {
+			await navigator.clipboard.writeText(this.code);
+			this.buttonText = 'Copied!';
+		} catch {
+			this.buttonText = 'Copy failed, select the code';
+		}
 
 		clearTimeout(this.timeout);
 		this.timeout = setTimeout(() => {
@@ -22,10 +30,17 @@ const data = `{
 }`;
 ---
 
-<Section class="site-button">
-	<Image src="/button.gif" width={88} height={31} alt="Site button" />
-	<code>{code}</code>
-	<button x-data={data} @click="copyCode" x-text="buttonText">Copy</button>
+<Section class="site-button" title={title}>
+	<img src="/button.webp" width="88" height="31" alt="MISTAKEMP4 site button" />
+	<code tabindex="0" aria-label="button code">{code}</code>
+	<button
+		x-data={data}
+		@click="copyCode"
+		x-text="buttonText"
+		aria-live="polite"
+	>
+		Copy
+	</button>
 </Section>
 
 <style>

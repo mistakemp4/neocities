@@ -6,7 +6,15 @@ import { startSky, type Weather } from './sky';
 // after and runs the trails & the weather
 
 export interface Settings {
-	theme: 'primary' | 'mocha' | 'orange' | 'dark' | 'light' | 'starry' | 'foggy';
+	theme:
+		| 'primary'
+		| 'mocha'
+		| 'orange'
+		| 'dark'
+		| 'light'
+		| 'starry'
+		| 'foggy'
+		| 'snowy';
 	cursor: 'theme' | 'normal';
 	trail: 'off' | 'glitter' | 'fairy' | 'ghost';
 	seal: 'on' | 'off';
@@ -14,7 +22,7 @@ export interface Settings {
 }
 
 const KEY = 'site-settings';
-const DEFAULTS: Settings = {
+export const DEFAULTS: Settings = {
 	theme: 'primary',
 	cursor: 'theme',
 	trail: 'off',
@@ -22,7 +30,16 @@ const DEFAULTS: Settings = {
 	weather: 'on',
 };
 const OPTIONS: { [K in keyof Settings]: readonly Settings[K][] } = {
-	theme: ['primary', 'mocha', 'orange', 'dark', 'light', 'starry', 'foggy'],
+	theme: [
+		'primary',
+		'mocha',
+		'orange',
+		'dark',
+		'light',
+		'starry',
+		'foggy',
+		'snowy',
+	],
 	cursor: ['theme', 'normal'],
 	trail: ['off', 'glitter', 'fairy', 'ghost'],
 	seal: ['on', 'off'],
@@ -75,22 +92,32 @@ function markSeen(weather: Weather) {
 // the visit's weather, rolled by MainLayout's head script
 function rolledWeather(): Weather {
 	const rolled = sessionStorage.getItem('site-weather');
-	return rolled === 'fog' || rolled === 'stars' ? rolled : null;
+	return rolled === 'fog' || rolled === 'stars' || rolled === 'snow' ?
+			rolled
+		:	null;
 }
 
-// starry & foggy themes always bring their weather; a rolled event
-// brings its theme
+// each weather & its theme
+const WEATHER_THEMES = {
+	stars: 'starry',
+	fog: 'foggy',
+	snow: 'snowy',
+} as const;
+
+// weather themes always bring their weather; a rolled event brings its theme
 export function effective(settings: Settings) {
+	const own = Object.entries(WEATHER_THEMES).find(
+		([, theme]) => theme === settings.theme,
+	)?.[0] as Weather | undefined;
 	const weather: Weather =
-		settings.theme === 'starry' ? 'stars'
-		: settings.theme === 'foggy' ? 'fog'
-		: settings.weather === 'on' ? rolledWeather()
-		: null;
-	const theme =
-		weather === 'stars' ? 'starry'
-		: weather === 'fog' ? 'foggy'
-		: settings.theme;
+		own ?? (settings.weather === 'on' ? rolledWeather() : null);
+	const theme = weather ? WEATHER_THEMES[weather] : settings.theme;
 	return { theme, weather };
+}
+
+// a theme picked by hand ends this tab's rolled weather
+export function endRolledWeather() {
+	sessionStorage.setItem('site-weather', 'none');
 }
 
 interface Effect {
@@ -206,6 +233,7 @@ export function applySettings() {
 	root.dataset.seal = settings.seal;
 	startSky(weather);
 	markSeen(weather);
+	document.dispatchEvent(new Event('site-settings'));
 	// trails draw into document.body, which a page change replaces
 	void startTrail(settings.trail);
 }

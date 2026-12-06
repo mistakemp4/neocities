@@ -11,6 +11,13 @@ const data = `{
 	left: '',
 
 	init() {
+		this.draw();
+		this.tick();
+		setInterval(() => this.tick(), 30000);
+	},
+
+	// today's card, the same for everyone
+	draw() {
 		const now = new Date();
 		this.today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
 		// fnv-1a, so everyone gets the same card on the same day
@@ -21,8 +28,6 @@ const data = `{
 		this.card = this.deck[hash % this.deck.length];
 		this.reversed = Math.floor(hash / this.deck.length) % 2 === 1;
 		this.flipped = localStorage.getItem('tarot-flipped') === this.today;
-		this.tick();
-		setInterval(() => this.tick(), 30000);
 	},
 
 	// squish flat, swap to the face, stretch back
@@ -33,11 +38,26 @@ const data = `{
 			this.flipped = true;
 			this.thin = false;
 			localStorage.setItem('tarot-flipped', this.today);
+			// the button is disabled now, so focus moves to the reading
+			// (x-show reveals it a frame after nextTick, hidden things can't take focus)
+			this.$nextTick(() =>
+				requestAnimationFrame(() => {
+					const reading = this.$refs.reading;
+					reading.focus({ preventScroll: true });
+					reading.parentElement.scrollIntoView({
+						block: 'nearest',
+						behavior: still ? 'auto' : 'smooth',
+					});
+				}),
+			);
 		}, still ? 0 : 180);
 	},
 
 	tick() {
 		const now = new Date();
+		// left open past midnight: a new day, a new card
+		const key = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
+		if (key !== this.today) this.draw();
 		const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
 		const minutes = Math.ceil((midnight - now) / 60000);
 		this.left = Math.floor(minutes / 60) + 'h ' + (minutes % 60) + 'm';
@@ -72,7 +92,7 @@ const data = `{
 	<p class="hint" x-show="!flipped">click the card to flip it</p>
 
 	<div class="reading" x-show="flipped" x-cloak>
-		<h3>
+		<h3 tabindex="-1" x-ref="reading">
 			<span x-text="card?.name"></span>
 			<small x-show="reversed">(reversed)</small>
 		</h3>
@@ -112,6 +132,15 @@ const data = `{
 			outline: 2px solid var(--nav-link-color);
 			outline-offset: 4px;
 		}
+
+		/* phones: short enough that the reading shows under it */
+		@media (width <= 600px) {
+			width: min(100%, 55vh * 110 / 191);
+		}
+	}
+
+	.reading h3:focus {
+		outline: none;
 	}
 
 	.inner {

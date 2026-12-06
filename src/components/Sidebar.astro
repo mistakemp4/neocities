@@ -1,4 +1,12 @@
-<aside>
+---
+interface Props {
+	label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<aside aria-label={label}>
 	<slot />
 </aside>
 

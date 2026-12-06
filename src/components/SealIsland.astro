@@ -75,7 +75,7 @@
 				grabbing;
 		}
 
-		@container (width <= 800px) {
+		@media (width <= 800px) {
 			width: 300px;
 			height: 272px;
 		}
@@ -152,6 +152,13 @@
 			url('/seal/grab.png') 11 11,
 			grabbing !important;
 		user-select: none;
+	}
+
+	/* with a mouse, clicks pass through except right on the seal */
+	@media (hover: hover) {
+		.seal-roamer:not(.over, .grabbing) {
+			pointer-events: none;
+		}
 	}
 </style>
 

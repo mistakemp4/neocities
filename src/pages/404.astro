@@ -1,0 +1,50 @@
+---
+// copied to not_found.html after the build, which neocities serves for missing pages
+import Section from '$/components/Section.astro';
+import MainLayout from '$/layouts/MainLayout.astro';
+---
+
+<MainLayout title="page not found">
+	<Section title="404 · page not found">
+		<div class="lost">
+			<img
+				src="/seal/island-noon.webp"
+				alt="seal island, with no page on it"
+				width="150"
+				height="136"
+			/>
+			<p>the seal looked everywhere.<br />this page isn't on the island.</p>
+			<p class="links">
+				<a href="/">home</a>
+				<a href="/blog/1/">blog</a>
+				<a href="/library/">library</a>
+			</p>
+		</div>
+	</Section>
+</MainLayout>
+
+<style>
+	.lost {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+
+		img {
+			width: 300px;
+			max-width: 100%;
+			height: auto;
+			image-rendering: pixelated;
+		}
+
+		p {
+			margin: 8px 0;
+			font-size: 20px;
+		}
+	}
+
+	.links {
+		display: flex;
+		gap: 16px;
+	}
+</style>

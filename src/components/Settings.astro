@@ -17,6 +17,7 @@ const folders = [
 		eggs: [
 			['starry', 'starry.thm', 'stars'],
 			['foggy', 'foggy.thm', 'fog'],
+			['snowy', 'snowy.thm', 'snow'],
 		],
 	},
 	{
@@ -85,11 +86,13 @@ const folders = [
 
 		padding: 0 4px 0 8px;
 
-		color: var(--article-text-color);
+		color: var(--bar-text, var(--article-text-color));
 
 		background: var(--button-bg);
 
 		button {
+			min-width: 24px;
+			min-height: 24px;
 			padding: 0 4px;
 			border: none;
 
@@ -102,6 +105,19 @@ const folders = [
 
 	.body {
 		padding: 8px 10px 10px;
+	}
+
+	.sr-only {
+		position: absolute;
+
+		overflow: hidden;
+
+		width: 1px;
+		height: 1px;
+
+		white-space: nowrap;
+
+		clip-path: inset(50%);
 	}
 
 	.hello {
@@ -125,6 +141,7 @@ const folders = [
 		align-items: center;
 
 		width: 100%;
+		min-height: 24px;
 		padding: 0 4px;
 		border: none;
 
@@ -134,7 +151,7 @@ const folders = [
 
 		background: none;
 
-		&:hover:not(:disabled) {
+		&:hover:not([aria-disabled='true']) {
 			color: var(--nav-link-color);
 		}
 
@@ -146,9 +163,9 @@ const folders = [
 			content: '✓';
 		}
 
-		&:disabled {
+		&[aria-disabled='true'] {
 			cursor: default;
-			opacity: 0.5;
+			opacity: 0.6;
 		}
 	}
 
@@ -259,8 +276,10 @@ const folders = [
 		--accent-red: #d0021b;
 		--brown: #ddd;
 		--brown-dark: #e8e8e8;
+		--tab-text: #1a1a1a;
+		--pale: #5c5440;
 		--brown-black: #f2f2f2;
-		--yellow: #8a6d00;
+		--yellow: #7d6300;
 		--blue-grey: #555;
 		--blue-light: #1a5fd0;
 
@@ -289,28 +308,56 @@ const folders = [
 		--blue-light: #7fd0ff;
 	}
 
+	/* primary's grey text is too faint on the settings bar */
+	html[data-theme='primary'] {
+		--bar-text: #c8caca;
+	}
+
 	/* goes with the fog: eerie graveyard, mid-light greys & moss */
 	html[data-theme='foggy'] {
 		--bg: #8c958f;
 		--header-bg: #7f8882;
-		--nav-bg: #78817b;
+		--nav-bg: #9aa39d;
 		--article-bg: #a7b0aa;
-		--button-bg: #7b847e;
+		--button-bg: #868f89;
 		--border-color: #7b847e;
-		--sidebar-text-color: #222823;
+		--sidebar-text-color: #171c18;
 		--article-text-color: #1c211e;
-		--article-heading-color: #2f3a34;
-		--nav-link-color: #3d2f4a;
+		--article-heading-color: #1a201c;
+		--nav-link-color: #160f1c;
 		--darker-border-color: #5f6862;
-		--accent-red: #6b2a35;
+		--accent-red: #40191f;
+		--pale: #3a362c;
 		--brown: #59605b;
 		--brown-dark: #6a726c;
 		--brown-black: #959e98;
-		--yellow: #4d4a1e;
-		--blue-grey: #4d5a63;
-		--blue-light: #2e4a5e;
+		--yellow: #26250f;
+		--blue-grey: #22282c;
+		--blue-light: #1b2c38;
 
 		color-scheme: light;
+	}
+
+	/* goes with the snow: pine night, cream text, holiday red */
+	html[data-theme='snowy'] {
+		--bg: #0e1714;
+		--header-bg: #12201b;
+		--nav-bg: #111d19;
+		--article-bg: #15211c;
+		--button-bg: #2e4a40;
+		--border-color: #22352d;
+		--sidebar-text-color: #b9cbc2;
+		--article-text-color: #e4ece6;
+		--article-heading-color: #fff;
+		--nav-link-color: #b8e2f2;
+		--darker-border-color: #35524a;
+		--accent-red: #ff5a5f;
+		--brown: #2a3d35;
+		--brown-dark: #1a2a24;
+		--brown-black: #101a16;
+		--yellow: #f3d27a;
+		--blue-grey: #9fb8b0;
+		--blue-light: #a8dcf0;
 	}
 
 	/* pixel arrow in the theme's colour; links, buttons & text boxes keep their own */
@@ -355,6 +402,12 @@ const folders = [
 			url('/cursors/arrow-foggy.png') 0 0,
 			auto;
 	}
+
+	html[data-cursor='theme'][data-theme='snowy'] {
+		cursor:
+			url('/cursors/arrow-snowy.png') 0 0,
+			auto;
+	}
 </style>
 
 <div class="settings">
@@ -364,7 +417,9 @@ const folders = [
 	<dialog data-settings aria-label="site settings">
 		<div class="bar">
 			<span>my computer / settings</span>
-			<button type="button" data-settings-close aria-label="close">[x]</button>
+			<button type="button" data-settings-close>
+				<span aria-hidden="true">[x]</span><span class="sr-only">close</span>
+			</button>
 		</div>
 		<div class="body">
 			<p class="hello" data-settings-hello hidden>
@@ -418,7 +473,7 @@ const folders = [
 														data-value={value}
 														data-egg={weather}
 														data-label={label}
-														disabled
+														aria-disabled="true"
 													>
 														???.thm
 													</button>
@@ -461,10 +516,17 @@ const folders = [
 								weather.exe
 							</button>
 						</li>
+						<li>
+							<button type="button" class="row file" data-reset>
+								reset.exe
+							</button>
+						</li>
 					</ul>
 				</li>
 			</ul>
-			<p class="status">✓ = on. weather.exe: rare fog or star showers</p>
+			<p class="status" data-settings-status aria-live="polite">
+				✓ = on. weather.exe: rare fog, star showers & winter snow
+			</p>
 		</div>
 	</dialog>
 </div>
@@ -472,10 +534,17 @@ const folders = [
 <script>
 	import {
 		applySettings,
+		DEFAULTS,
+		endRolledWeather,
 		loadSettings,
 		saveSettings,
 		seenWeather,
 	} from '$/lib/settings';
+
+	function say(dialog: HTMLDialogElement, text: string) {
+		const status = dialog.querySelector('[data-settings-status]');
+		if (status) status.textContent = text;
+	}
 
 	function syncButtons(dialog: HTMLDialogElement) {
 		const settings = loadSettings();
@@ -496,7 +565,7 @@ const folders = [
 			const found =
 				seen.includes(button.dataset.egg!) ||
 				settings.theme === button.dataset.value;
-			button.disabled = !found;
+			button.setAttribute('aria-disabled', String(!found));
 			button.textContent = found ? button.dataset.label! : '???.thm';
 			button.title = found ? '' : 'not found yet';
 		}
@@ -542,6 +611,13 @@ const folders = [
 				folder.nextElementSibling?.toggleAttribute('hidden', !open);
 				return;
 			}
+			if (event.target.closest('[data-reset]')) {
+				saveSettings(DEFAULTS);
+				applySettings();
+				syncButtons(dialog);
+				say(dialog, 'back to the defaults!');
+				return;
+			}
 			const settings = loadSettings();
 			const toggle = event.target.closest<HTMLButtonElement>('[data-toggle]');
 			if (toggle) {
@@ -556,6 +632,11 @@ const folders = [
 			}
 			const file = event.target.closest<HTMLButtonElement>('[data-setting]');
 			if (!file) return;
+			if (file.getAttribute('aria-disabled') === 'true') {
+				say(dialog, 'not found yet... keep visiting & watch the weather');
+				return;
+			}
+			if (file.dataset.setting === 'theme') endRolledWeather();
 			saveSettings({
 				...settings,
 				[file.dataset.setting!]: file.dataset.value,

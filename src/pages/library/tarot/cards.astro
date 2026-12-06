@@ -9,7 +9,7 @@ const description = 'all 78 tarot cards, recolored in primary+.';
 const cards = [{ file: 'back', name: 'card back' }, ...deck];
 ---
 
-<MainLayout>
+<MainLayout title="tarot cards">
 	<Fragment slot="head">
 		<meta name="description" content={description} />
 		<meta property="og:title" content="tarot cards" />
@@ -27,8 +27,7 @@ const cards = [{ file: 'back', name: 'card back' }, ...deck];
 					<li>
 						<img
 							src={`/tarot/${card.file}.png`}
-							alt={card.name}
-							title={card.name}
+							alt=""
 							width="110"
 							height="191"
 							loading="lazy"

@@ -8,8 +8,23 @@ const data = `{
 	result: null,
 	copied: false,
 
+	// back/forward can bring checked radios back; pick them up
+	init() {
+		for (const input of this.$el.querySelectorAll('input:checked')) {
+			this.picked[Number(input.name.match(/\\d+$/)[0])] = Number(input.value);
+		}
+		// a changed answer hides the old result
+		this.$watch('picked', () => (this.result = null));
+	},
+
 	get answered() {
 		return this.picked.filter(pick => pick !== null).length;
+	},
+
+	get missing() {
+		return this.picked
+			.map((pick, q) => (pick === null ? q + 1 : null))
+			.filter(Boolean);
 	},
 
 	score() {
@@ -26,18 +41,25 @@ const data = `{
 		const winner = order.find(id => points[id] === best);
 		this.result = this.results.find(result => result.id === winner);
 		this.copied = false;
-		this.$nextTick(() => this.$refs.result.scrollIntoView({ block: 'center' }));
+		this.$nextTick(() => {
+			this.$refs.result.scrollIntoView({ block: 'center' });
+			this.$refs.result.querySelector('h3').focus({ preventScroll: true });
+		});
 	},
 
 	retake() {
 		this.picked = this.picked.map(() => null);
-		this.result = null;
 		this.$el.closest('.seal-quiz').scrollIntoView();
+		this.$nextTick(() => this.$el.querySelector('input').focus({ preventScroll: true }));
 	},
 
 	async copy() {
-		await navigator.clipboard.writeText(this.result.embed);
-		this.copied = true;
+		try {
+			await navigator.clipboard.writeText(this.result.embed);
+			this.copied = true;
+		} catch {
+			this.$el.querySelector('textarea').select();
+		}
 	},
 }`;
 ---
@@ -59,6 +81,7 @@ const data = `{
 										type="radio"
 										name={`seal-q${q}`}
 										value={a}
+										autocomplete="off"
 										x-model.number={`picked[${q}]`}
 									/>
 									<span class="text">{answer.text}</span>
@@ -77,7 +100,10 @@ const data = `{
 			x-on:click="score()"
 			x-bind:disabled="answered < questions.length">reveal my seal</button
 		>
-		<small x-text="answered + ' / ' + questions.length + ' answered'"></small>
+		<small
+			aria-live="polite"
+			x-text="answered + ' / ' + questions.length + ' answered' + (answered && missing.length <= 3 && missing.length ? ' (missing ' + missing.join(', ') + ')' : '')"
+		></small>
 	</p>
 
 	<template x-if="result">
@@ -91,7 +117,7 @@ const data = `{
 				/>
 			</div>
 			<div class="about">
-				<h3>you are <span x-text="result.name"></span></h3>
+				<h3 tabindex="-1">you are <span x-text="result.name"></span></h3>
 				<p class="tag" x-text="result.tag"></p>
 				<p x-text="result.blurb"></p>
 				<label for="seal-embed">put it on your site:</label>

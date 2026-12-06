@@ -86,6 +86,7 @@ const data = `{
 						type="button"
 						x-on:click={`pick('${tab.id}')`}
 						x-bind:class={`{ on: show === '${tab.id}' }`}
+						x-bind:aria-pressed={`show === '${tab.id}'`}
 					>
 						{tab.label}
 					</button>
@@ -99,6 +100,10 @@ const data = `{
 					aria-label="anime, arrow keys move through the list"
 					x-on:keydown.down.prevent="move(1)"
 					x-on:keydown.up.prevent="move(-1)"
+					x-on:keydown.home.prevent="move(-at)"
+					x-on:keydown.end.prevent="move(list.length)"
+					x-on:keydown.page-down.prevent="move(10)"
+					x-on:keydown.page-up.prevent="move(-10)"
 				>
 					<template x-for="(item, index) in list" x-bind:key="item.url">
 						<li>
@@ -107,6 +112,7 @@ const data = `{
 								tabindex="-1"
 								x-on:click="at = index; $refs.list.focus()"
 								x-bind:class="{ on: at === index }"
+								x-bind:aria-current="at === index ? 'true' : null"
 								x-bind:style="'--c: ' + item.color"
 							>
 								<b x-text="item.score || '-'" />
@@ -118,7 +124,7 @@ const data = `{
 				<div class="card" x-cloak>
 					<img x-bind:src="now.image" x-bind:alt="now.title" />
 					<div class="info">
-						<h3 x-text="now.title" />
+						<h3 x-text="now.title" aria-live="polite" />
 						<p class="rank">
 							<span>rank</span>
 							<b x-text="now.score || '?'" />
@@ -159,9 +165,10 @@ const data = `{
 		button {
 			transform: skewX(-10deg);
 
+			min-height: 24px;
 			padding: 1px 10px;
 
-			color: #fff;
+			color: var(--tab-text, #fff);
 			text-transform: uppercase;
 
 			background-color: var(--brown-dark);
@@ -215,7 +222,13 @@ const data = `{
 	.card {
 		transform: rotate(1deg);
 		padding: 8px;
+		/* always a black card, so its text doesn't follow the theme */
+		color: #c8c8c8;
 		background-color: #000;
+
+		a {
+			color: #e6d3bb;
+		}
 
 		img {
 			display: block;
@@ -266,7 +279,8 @@ const data = `{
 			color: #fff;
 			text-transform: uppercase;
 
-			background-color: var(--accent-red);
+			/* deepened, so white reads on every theme's red */
+			background-color: color-mix(in oklab, var(--accent-red) 70%, black);
 		}
 
 		b {

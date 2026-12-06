@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 
-import { getSortedBlogPosts } from '$/lib/blog';
+import { excerpt, getSortedBlogPosts } from '$/lib/blog';
 
 export async function GET(context: APIContext) {
 	const posts = await getSortedBlogPosts();
@@ -13,7 +13,7 @@ export async function GET(context: APIContext) {
 		items: posts.map(({ id, data, body }) => ({
 			title: data.title,
 			pubDate: data.date,
-			description: (body?.substring(0, 300) ?? '') + '...',
+			description: excerpt(body, 300),
 			link: `/blog/post/${id}/`,
 		})),
 	});

@@ -12,11 +12,21 @@ interface Props {
 }
 
 const { cells, theme = 'rose-pine-dawn' } = Astro.props;
+
+// charts are named after the section they're in
+let section = 'notebook';
+const chartAlt = cells.map(cell => {
+	if (cell.type === 'markdown') {
+		const heading = cell.html.match(/<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/);
+		if (heading) section = heading[1].replace(/<[^>]+>/g, '').trim();
+	}
+	return `chart: ${section}`;
+});
 ---
 
 <div class="notebook">
 	{
-		cells.map(cell =>
+		cells.map((cell, i) =>
 			cell.type === 'markdown' ?
 				<>
 					{/* a new topic starts at every h2 */}
@@ -31,11 +41,17 @@ const { cells, theme = 'rose-pine-dawn' } = Astro.props;
 								src={out.src}
 								width={out.width}
 								height={out.height}
-								alt=""
+								alt={chartAlt[i]}
 								loading="lazy"
 							/>
-						: out.kind === 'html' ? <div class="table" set:html={out.html} />
-						: <pre class="output">{out.text}</pre>,
+						: out.kind === 'html' ?
+							<div
+								class="table"
+								tabindex="0"
+								aria-label="table, scrolls sideways"
+								set:html={out.html.replace(/<th>\s*<\/th>/g, '<td></td>')}
+							/>
+						:	<pre class="output">{out.text}</pre>,
 					)}
 				</div>,
 		)
