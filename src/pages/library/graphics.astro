@@ -31,6 +31,8 @@ interface Graphic {
 	pixel?: boolean;
 	// hidden link, glitter on hover
 	secret?: string;
+	// width cap in px, for a graphic on a row of its own
+	max?: number;
 	sparkles?: number;
 	sparkleSizes?: number[];
 }
@@ -75,6 +77,10 @@ const glitter = (count: number, sizes: number[]): Glitter[] =>
 
 const cardsPage = '/library/tarot/cards/';
 
+const shape = (g: Graphic) =>
+	`--shape: ${g.w / g.h}` +
+	(g.max ? `; max-width: ${g.max}px; margin-inline: auto` : '');
+
 const asset = (
 	img: { src: string; width: number; height: number },
 	alt: string,
@@ -95,6 +101,33 @@ const seal = (name: string): Graphic => ({
 	h: 560,
 });
 
+// seal island through the day
+const island = (time: string): Graphic => ({
+	src: `/seal/island-${time}.webp`,
+	alt: `seal island, ${time.replace('-', ' ')}`,
+	w: 150,
+	h: 136,
+	pixel: true,
+});
+
+// the island seal's moods, edited from a tumblr seal (see about)
+const sealMood = (mood: string, alt: string): Graphic => ({
+	src: `/graphics/seal-${mood}.webp`,
+	alt,
+	w: 20,
+	h: 20,
+	pixel: true,
+});
+
+// one per theme
+const cursor = (theme: string): Graphic => ({
+	src: `/cursors/arrow-${theme}.png`,
+	alt: `${theme} pixel cursor`,
+	w: 11,
+	h: 17,
+	pixel: true,
+});
+
 const tarotBack: Graphic = {
 	src: '/tarot/back.png',
 	alt: 'pixel tarot card back',
@@ -102,10 +135,12 @@ const tarotBack: Graphic = {
 	h: 191,
 	pixel: true,
 	secret: cardsPage,
+	// 2x, alone so it isn't shrunk to fit a row
+	max: 220,
 };
 
 // every row fills the box and its graphics share one height, like the quizzes
-// stamps & badges first, everything else after
+// stamps first, then pixel art, then quiz results
 const rows: Graphic[][] = [
 	[
 		asset(akechiblink, 'Goro Akechi blinkie'),
@@ -130,6 +165,8 @@ const rows: Graphic[][] = [
 		asset(va11stamp3, 'VA-11 Hall-A Stamp'),
 		asset(va11stamp4, 'VA-11 Hall-A Stamp'),
 	],
+
+	// pixel art
 	[
 		asset(favsIcon, 'pixel heart'),
 		asset(mediaIcon, 'pixel tv'),
@@ -145,14 +182,39 @@ const rows: Graphic[][] = [
 			sparkleSizes: [8, 12, 16, 20, 28],
 		},
 	],
+	[tarotBack],
+	[
+		sealMood('walk', 'pixel seal waddling'),
+		sealMood('pet', 'pixel seal getting pets'),
+		sealMood('sleep', 'pixel seal asleep'),
+		sealMood('pop', 'pixel seal popping up'),
+	],
+	[
+		island('early-morning'),
+		island('sunrise'),
+		island('noon'),
+		island('afternoon'),
+	],
+	[island('sunset'), island('early-night'), island('night')],
+	[
+		'primary',
+		'orange',
+		'dark',
+		'light',
+		'mocha',
+		'starry',
+		'foggy',
+		'snowy',
+	].map(cursor),
+
+	// quiz results
 	[p5('ren'), p5('ryuji')],
 	[p5('morgana'), p5('ann')],
 	[p5('yusuke'), p5('makoto')],
 	[p5('haru'), p5('futaba')],
 	[p5('akechi'), p5('kasumi')],
-	[tarotBack, seal('agu'), seal('damnseal')],
-	[seal('hiyori'), seal('katsunori'), seal('niko')],
-	[seal('ponsuke'), seal('tsuki'), seal('yochan')],
+	[seal('agu'), seal('damnseal'), seal('hiyori'), seal('katsunori')],
+	[seal('niko'), seal('ponsuke'), seal('tsuki'), seal('yochan')],
 ];
 ---
 
@@ -181,9 +243,9 @@ const rows: Graphic[][] = [
 							);
 							return g.secret ?
 									<a
-										class="secret"
+										class:list={['secret', { solo: g.max }]}
 										href={g.secret}
-										style={`--shape: ${g.w / g.h}`}
+										style={shape(g)}
 									>
 										{img}
 										{glitter(
@@ -200,7 +262,9 @@ const rows: Graphic[][] = [
 											/>
 										))}
 									</a>
-								:	<span style={`--shape: ${g.w / g.h}`}>{img}</span>;
+								:	<span class:list={{ solo: g.max }} style={shape(g)}>
+										{img}
+									</span>;
 						})}
 					</div>
 				))
@@ -318,6 +382,15 @@ const rows: Graphic[][] = [
 		.row .art {
 			width: auto;
 			max-width: 100%;
+		}
+
+		/* capped ones (the tarot back) still show big */
+		.row > .solo {
+			width: 100%;
+		}
+
+		.row > .solo .art {
+			width: 100%;
 		}
 	}
 </style>
